@@ -186,3 +186,38 @@ Component implementations live as individual HTML sticker sheet files in
 - **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
 - **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+
+## Circuits & Mondes (Paysages & Thématiques)
+
+Chaque circuit rend hommage à un pionnier de la cryptographie et de Bitcoin, avec une atmosphère visuelle, un paysage procédural, un atout de gameplay et une palette dédiée :
+
+1. **Ville de Satoshi** (Satoshi City) :
+   - *Paysage* : Mégalopole cyberpunk, gratte-ciel scintillants aux vitres ambre et or, toits d'antennes relais aux balises rouges, enseignes holographiques « 21M » et trottoirs cybernétiques.
+   - *Palette* : Asphalte anthracite sombre (`#1A1B1E`), bordures ambre Bitcoin (`#F7931A`), accotements noir obsidienne (`#101216`).
+   - *Atout* : Vitesse max +10% & sats dorés plus fréquents.
+
+2. **Hal Finney** (Crêtes Cypherpunk) :
+   - *Paysage* : Forêts alpines de conifères givrés, sommets embrumés, congères moelleuses et pylônes de relais P2P aux balises vertes en hommage au tweet « Running bitcoin » (10 janv. 2009).
+   - *Palette* : Asphalte givré bleu nuit (`#1E2836`), bordures cyan polaire (`#00D4FF`), accotements blanc givré (`#D2E4F0`).
+   - *Atout* : Bouclier cryogénique protecteur (+30% de durée).
+
+3. **Ron Rivest** (Rivest Cryptoplex) :
+   - *Paysage* : Canyons de circuits imprimés aux pistes cuivrées et pastilles dorées, monolithes de serveurs quantiques noirs gravés des clés 🔑 RSA et de formules mathématiques (`p × q = n`, `e=65537`), cascades de données binaires (0/1).
+   - *Palette* : Asphalte technique vert jade (`#0C1E18`), bordures néon matrix (`#00FF88`), accotements vert sombre (`#06130E`).
+   - *Atout* : Algorithme de combo surpuissant (+45% de temps de maintien du combo).
+
+4. **Nick Szabo** (Canyons Bit Gold) :
+   - *Paysage* : Gorges et mesas de grès rouge, colonnes de temples antiques cybernétiques gravées de smart contracts algorithmiques, pépites d'or brut étincelantes et poussière dorée en suspension.
+   - *Palette* : Asphalte terre cuite (`#3D261E`), bordures or solaire (`#FFA000`), accotements ocre désertique (`#C96A32`).
+   - *Atout* : Filon d'or numérique (+2 SATS bonus par paquet de pièces).
+
+5. **Adam Back** (Hashcash Highlands) :
+   - *Paysage* : Crêtes basaltiques volcaniques, failles de magma en fusion incandescent, tours de refroidissement géothermiques fumantes alimentant les rigs de minage et tourbillons d'étincelles ardentes.
+   - *Palette* : Asphalte noir basalte (`#141416`), bordures rouge lave (`#FF3D00`), accotements magma brûlé (`#380F07`).
+   - *Atout* : Propulsion Nitro volcanique (+50% d'accélération et durée allongée).
+
+6. **Wei Dai** (B-Money Oasis) :
+   - *Paysage* : Lagons d'eau turquoise cristalline ondulante, pontons marins high-tech, palmiers cybernétiques aux frondes luminescentes, dômes géodésiques solaires et bulles holographiques.
+   - *Palette* : Asphalte ardoise nautique (`#1E2C3A`), bordures turquoise étincelant (`#00E5FF`), accotements lagon profond (`#0B5666`).
+   - *Atout* : Champ magnétique étendu (+35% de rayon d'aimant à sats).
+

@@ -275,11 +275,62 @@
           </section>
 
           <!-- Main Actions -->
+          <!-- Circuit Actif / Sélecteur de Monde -->
+          <article id="menuTrackCard" class="w-full rounded-md bg-surface-container-lowest p-gutter-md shadow-sm border border-outline-variant/30 flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs text-on-surface-variant font-mono text-label-sm">
+                <span class="material-symbols-outlined text-title-md text-primary">public</span>
+                <span>CIRCUIT ACTUEL</span>
+              </span>
+              <span id="menuTrackPerkBadge" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-mono text-label-sm tabular-nums font-bold">
+                ⚡ VITESSE +10%
+              </span>
+            </div>
+
+            <!-- World Selector Row with Prev / Info / Next -->
+            <div class="flex items-center justify-between gap-gutter-sm pt-1">
+              <button id="btnPrevTrack" type="button" aria-label="Circuit précédent" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container-high active:scale-90 border border-outline-variant/20 shrink-0">
+                <span class="material-symbols-outlined text-title-md">chevron_left</span>
+              </button>
+
+              <div class="flex-1 flex items-center gap-gutter-md px-1 overflow-hidden cursor-pointer" id="btnMenuTrackDetails">
+                <div id="menuTrackIconBox" class="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20 text-2xl">
+                  🌆
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h2 id="menuTrackName" class="font-headline text-headline-sm text-on-surface truncate">Ville de Satoshi</h2>
+                  </div>
+                  <p id="menuTrackDesc" class="font-body text-body-sm text-on-surface-variant truncate">Mégalopole Cyberpunk & Tours d'or</p>
+                </div>
+              </div>
+
+              <button id="btnNextTrack" type="button" aria-label="Circuit suivant" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container-high active:scale-90 border border-outline-variant/20 shrink-0">
+                <span class="material-symbols-outlined text-title-md">chevron_right</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-outline-variant/20 text-label-sm font-mono text-on-surface-variant">
+              <span id="menuTrackRecord">RECORD : 0 PTS</span>
+              <button id="btnMenuAllTracks" type="button" class="text-primary hover:underline font-bold inline-flex items-center gap-0.5">
+                <span>Tous les 6 mondes</span>
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Main Actions -->
           <section class="flex flex-col gap-gutter-md">
             <!-- Start Button -->
             <button id="btnStart" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-all duration-state-change ease-state-change hover:bg-primary-container active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
               <span>Lancer la course</span>
+            </button>
+
+            <!-- Tracks Button -->
+            <button id="btnOpenTracks" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
+              <span class="material-symbols-outlined" aria-hidden="true">public</span>
+              <span>Circuits & Paysages (6)</span>
             </button>
 
             <!-- Shop Button -->
@@ -348,11 +399,22 @@
             </div>
           </div>
 
+          <!-- Current Track Info in Pause -->
+          <div class="w-full flex items-center justify-between px-gutter-md py-gutter-xs rounded-sm bg-surface-container-low font-mono text-label-sm border border-outline-variant/20">
+            <span class="text-on-surface-variant">CIRCUIT :</span>
+            <span id="pauseTrackBadge" class="text-primary font-bold">🌆 Ville de Satoshi</span>
+          </div>
+
           <!-- Actions -->
           <div class="w-full flex flex-col gap-gutter-md">
             <button id="btnResume" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95">
               <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
               <span>Reprendre</span>
+            </button>
+
+            <button id="btnPauseChangeTrack" type="button" class="w-full min-h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-low text-on-surface font-label text-label-md transition-colors duration-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
+              <span class="material-symbols-outlined" aria-hidden="true">public</span>
+              <span>Changer de circuit</span>
             </button>
 
             <button id="btnRestart" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
@@ -409,6 +471,12 @@
                 <span id="crashDist" class="font-mono text-mono-stat text-tertiary tabular-nums">0m</span>
               </div>
             </div>
+
+            <!-- Current Circuit Badge in Crash Card -->
+            <div class="w-full flex items-center justify-center gap-2 pt-2 border-t border-outline-variant/20">
+              <span class="font-mono text-label-sm text-on-surface-variant">CIRCUIT :</span>
+              <span id="crashTrackBadge" class="font-mono text-label-sm text-primary font-bold">🌆 Ville de Satoshi</span>
+            </div>
           </article>
 
           <!-- Leaderboard Card -->
@@ -434,6 +502,11 @@
           <button id="btnRetry" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95">
             <span class="material-symbols-outlined" aria-hidden="true">replay</span>
             <span>Rejouer</span>
+          </button>
+
+          <button id="btnCrashChangeTrack" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
+            <span class="material-symbols-outlined" aria-hidden="true">public</span>
+            <span>Changer de circuit</span>
           </button>
 
           <button id="btnCrashShop" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
@@ -599,6 +672,52 @@
         </footer>
       </div>
 
+      <!-- ========================================== -->
+      <!-- 6. CIRCUITS & MONDES (panelTracks)       -->
+      <!-- ========================================== -->
+      <div id="panelTracks" class="w-full flex-1 flex flex-col justify-between gap-gutter-xl pb-section hidden fade-enter">
+        <div class="flex flex-col gap-gutter-xl">
+          <!-- Header -->
+          <header class="px-page-margin pt-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <button id="btnBackTracks" type="button" aria-label="Retour au menu" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
+                <span class="material-symbols-outlined">arrow_back</span>
+              </button>
+              <h1 class="font-headline text-headline-lg-mobile text-on-surface">Circuits & Mondes</h1>
+            </div>
+
+            <!-- Sats Balance Pill -->
+            <span class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-mono text-label-sm tabular-nums shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">toll</span>
+              <span id="walletSatsTracks">0 SATS</span>
+            </span>
+          </header>
+
+          <!-- Intro Banner -->
+          <div class="px-page-margin">
+            <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant/20 flex flex-col gap-1">
+              <span class="font-mono text-label-sm text-primary font-bold">6 PAYSAGES UNIQUES & HOMMAGES</span>
+              <p class="font-body text-body-sm text-on-surface-variant">
+                Chaque monde possède son propre décor en mouvement, sa palette visuelle, son ambiance sonore et un bonus de conduite exclusif.
+              </p>
+            </div>
+          </div>
+
+          <!-- Worlds List -->
+          <main class="px-page-margin flex flex-col gap-gutter-md" id="tracksCardsList">
+            <!-- Dynamically populated by renderTracksList() -->
+          </main>
+        </div>
+
+        <!-- Bottom Action -->
+        <footer class="px-page-margin pt-gutter-md">
+          <button id="btnTracksPlay" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95">
+            <span class="material-symbols-outlined" aria-hidden="true">sports_motorsports</span>
+            <span>Rouler sur ce circuit</span>
+          </button>
+        </footer>
+      </div>
+
     </div>
   </div>
 
@@ -646,6 +765,160 @@
       error: '#BA1A1A',
       surface: '#FBF9F6'
     };
+
+    /* --- Circuits & Mondes Légendaires --- */
+    const WORLDS = [
+      {
+        id: 'satoshi',
+        name: 'Ville de Satoshi',
+        shortName: 'Satoshi City',
+        subtitle: 'Mégalopole Cyberpunk 21M',
+        tag: '🌆 Néo-Tokyo Bitcoin',
+        homage: 'En hommage à Satoshi Nakamoto — Créateur anonyme de Bitcoin & architecte du Genesis Block (2009)',
+        desc: 'Tours de minage scintillantes, gratte-ciel aux néons d\'or et d\'ambre, panneaux 21M et trottoirs cybernétiques au cœur de la capitale décentralisée.',
+        icon: 'location_city',
+        emoji: '🌆',
+        accentCol: '#F7931A',
+        perk: 'Vitesse de pointe +10% & sats dorés plus fréquents',
+        perkShort: 'Vitesse +10%',
+        perkCode: 'speed_boost',
+        colors: {
+          asphalt: '#1a1b1e',
+          shoulders: '#101216',
+          roadBorder: '#F7931A',
+          roadBorderGlow: 'rgba(247, 147, 26, 0.45)',
+          laneStripe: 'rgba(255, 248, 231, 0.45)',
+          laneActive: 'rgba(247, 147, 26, 0.14)',
+          particle: '#FFDD00'
+        },
+        theme: 'city'
+      },
+      {
+        id: 'hal_finney',
+        name: 'Hal Finney',
+        shortName: 'Crêtes Hal Finney',
+        subtitle: 'Crêtes Enneigées & Premier Relais P2P',
+        tag: '❄️ Hivernal Cypherpunk',
+        homage: 'En hommage à Hal Finney — Cryptographe pionnier du P2P, premier destinataire de Bitcoin et auteur du tweet « Running bitcoin » (10 janv. 2009)',
+        desc: 'Forêts alpines de conifères givrés, sommets enneigés, congères moelleuses et antennes de transmission P2P aux balises vertes clignotantes.',
+        icon: 'ac_unit',
+        emoji: '❄️',
+        accentCol: '#00D4FF',
+        perk: 'Bouclier givré protecteur (+30% de durée)',
+        perkShort: 'Bouclier +30%',
+        perkCode: 'shield_boost',
+        colors: {
+          asphalt: '#1e2836',
+          shoulders: '#d2e4f0',
+          roadBorder: '#00D4FF',
+          roadBorderGlow: 'rgba(0, 212, 255, 0.45)',
+          laneStripe: 'rgba(240, 248, 255, 0.5)',
+          laneActive: 'rgba(0, 212, 255, 0.14)',
+          particle: '#FFFFFF'
+        },
+        theme: 'snow'
+      },
+      {
+        id: 'ron_rivest',
+        name: 'Ron Rivest',
+        shortName: 'Rivest Cryptoplex',
+        subtitle: 'Matrice Algorithmique RSA',
+        tag: '🔢 Matrice & Circuits',
+        homage: 'En hommage à Ron Rivest — Co-inventeur du chiffrement asymétrique RSA (1977), créateur de MD5 et pionnier des clés publiques',
+        desc: 'Canyons de circuits imprimés aux pistes de cuivre et pastilles dorées, serveurs noirs monolithiques gravés des clés 🔑 RSA et cascades de chiffres binaires (0/1).',
+        icon: 'memory',
+        emoji: '🔢',
+        accentCol: '#00FF88',
+        perk: 'Algorithme de combo surpuissant (+45% de temps de combo)',
+        perkShort: 'Combo +45%',
+        perkCode: 'combo_boost',
+        colors: {
+          asphalt: '#0c1e18',
+          shoulders: '#06130e',
+          roadBorder: '#00FF88',
+          roadBorderGlow: 'rgba(0, 255, 136, 0.45)',
+          laneStripe: 'rgba(94, 234, 212, 0.45)',
+          laneActive: 'rgba(0, 255, 136, 0.14)',
+          particle: '#00FF88'
+        },
+        theme: 'matrix'
+      },
+      {
+        id: 'nick_szabo',
+        name: 'Nick Szabo',
+        shortName: 'Canyons Szabo',
+        subtitle: 'Bit Gold & Cités des Smart Contracts',
+        tag: '🏜️ Canyons & Or Numérique',
+        homage: 'En hommage à Nick Szabo — Visionnaire ayant théorisé les Smart Contracts (1994) et créé Bit Gold (1998), précurseur direct de Bitcoin',
+        desc: 'Grandioses canyons de grès rouge et de terre de sienne, colonnes de temples antiques cybernétiques gravées de smart contracts, géodes d\'or brut et poussière dorée.',
+        icon: 'landscape',
+        emoji: '🏜️',
+        accentCol: '#FFA000',
+        perk: 'Filon d\'or numérique (+2 SATS bonus par paquet de pièces)',
+        perkShort: '+2 SATS/pièce',
+        perkCode: 'gold_boost',
+        colors: {
+          asphalt: '#3d261e',
+          shoulders: '#c96a32',
+          roadBorder: '#FFA000',
+          roadBorderGlow: 'rgba(255, 160, 0, 0.45)',
+          laneStripe: 'rgba(255, 224, 130, 0.5)',
+          laneActive: 'rgba(255, 160, 0, 0.14)',
+          particle: '#FFD54F'
+        },
+        theme: 'desert'
+      },
+      {
+        id: 'adam_back',
+        name: 'Adam Back',
+        shortName: 'Hashcash Highlands',
+        subtitle: 'Volcan & Énergie Proof-of-Work',
+        tag: '🌋 Volcan & Proof-of-Work',
+        homage: 'En hommage à Adam Back — Cryptographe, inventeur de Hashcash (1997) dont la preuve de travail est au cœur du minage Bitcoin',
+        desc: 'Crêtes déchiquetées de basalte noir obsidienne, failles de magma en fusion incandescent, tours de refroidissement géothermiques fumantes et tourbillons de braises ardentes.',
+        icon: 'whatshot',
+        emoji: '🌋',
+        accentCol: '#FF3D00',
+        perk: 'Propulsion Nitro volcanique (+50% d\'accélération et durée allongée)',
+        perkShort: 'Nitro ×2.1',
+        perkCode: 'nitro_boost',
+        colors: {
+          asphalt: '#141416',
+          shoulders: '#380f07',
+          roadBorder: '#FF3D00',
+          roadBorderGlow: 'rgba(255, 61, 0, 0.45)',
+          laneStripe: 'rgba(255, 140, 0, 0.45)',
+          laneActive: 'rgba(255, 61, 0, 0.16)',
+          particle: '#FF6D00'
+        },
+        theme: 'volcano'
+      },
+      {
+        id: 'wei_dai',
+        name: 'Wei Dai',
+        shortName: 'B-Money Oasis',
+        subtitle: 'Archipel Flottant Cypherpunk',
+        tag: '🏝️ Oasis & Lagon Futuriste',
+        homage: 'En hommage à Wei Dai — Cryptographe et concepteur de b-money (1998), cité en première référence dans le Livre Blanc de Bitcoin',
+        desc: 'Lagons turquoise d\'eau scintillante, quais marins flottants marbrés de blanc, palmiers cybernétiques, dômes géodésiques solaires et bulles luminescentes.',
+        icon: 'water_drop',
+        emoji: '🏝️',
+        accentCol: '#00E5FF',
+        perk: 'Champ magnétique étendu (+35% de rayon d\'aimant)',
+        perkShort: 'Aimant +35%',
+        perkCode: 'magnet_boost',
+        colors: {
+          asphalt: '#1e2c3a',
+          shoulders: '#0b5666',
+          roadBorder: '#00E5FF',
+          roadBorderGlow: 'rgba(0, 229, 255, 0.45)',
+          laneStripe: 'rgba(224, 247, 250, 0.5)',
+          laneActive: 'rgba(0, 229, 255, 0.14)',
+          particle: '#80DEEA'
+        },
+        theme: 'oasis'
+      }
+    ];
 
     /* --- Available Car Chassis (Skins) in Boutique --- */
     const CHASSIS = [
@@ -706,11 +979,32 @@
     let unlockedSkins = loadSaved('sr-unlocked-skins', ['satoshi']);
     let activeSkinId = loadSaved('sr-active-skin', 'satoshi');
     let upgrades = loadSaved('sr-upgrades', { shield: 1, magnet: 1, nitro: 1 });
+    let activeWorldId = loadSaved('sr-active-world', 'satoshi');
+    let worldHighScores = loadSaved('sr-world-hs', {});
     let highScores = loadSaved('sr-hs', [
       { s: 24850, d: '30/11' },
       { s: 18420, d: '29/11' },
       { s: 12190, d: '27/11' }
     ]);
+
+    function getActiveWorld() {
+      return WORLDS.find(w => w.id === activeWorldId) || WORLDS[0];
+    }
+
+    function selectWorld(worldId) {
+      activeWorldId = worldId;
+      saveVal('sr-active-world', activeWorldId);
+      updateTrackUI();
+      renderTracksList();
+      sfxCollect(6);
+      showToast('Circuit activé : ' + getActiveWorld().name);
+    }
+
+    function cycleWorld(dir) {
+      const idx = WORLDS.findIndex(w => w.id === activeWorldId);
+      const nextIdx = (idx + dir + WORLDS.length) % WORLDS.length;
+      selectWorld(WORLDS[nextIdx].id);
+    }
 
     function getActiveSkin() {
       return CHASSIS.find(c => c.id === activeSkinId) || CHASSIS[0];
@@ -807,13 +1101,26 @@
       o.connect(g); g.connect(musicFilter); o.start(t); o.stop(t + SEC_STEP);
     }
     function scheduleMusicStep(step, bar, t) {
+      const curW = getActiveWorld();
       if (step % 8 === 0) playKick(t);
       if (step % 4 === 2) playHat(t);
+
       const bp = BASS_BARS[bar % BASS_BARS.length][step];
-      playBass(NOTE_F[bp], t);
+      if (bp && NOTE_F[bp]) {
+        let f = NOTE_F[bp];
+        if (curW.theme === 'volcano') f *= 0.89;
+        else if (curW.theme === 'snow') f *= 1.05;
+        playBass(f, t);
+      }
+
       if (state === 'playing') {
         const lp = LEAD_BARS[bar % LEAD_BARS.length][step];
-        if (lp) playLead(NOTE_F[lp], t);
+        if (lp && NOTE_F[lp]) {
+          let lf = NOTE_F[lp];
+          if (curW.theme === 'matrix') lf *= (step % 2 === 0 ? 1.0 : 1.25);
+          else if (curW.theme === 'oasis') lf *= 1.12;
+          playLead(lf, t);
+        }
       }
     }
     function musicScheduler() {
@@ -850,20 +1157,31 @@
     }
 
     /* --- Game State & Variables --- */
-    let state = 'menu'; // 'menu', 'playing', 'paused', 'gameover', 'shop', 'vitrine'
-    let score, dScore, dist, speed, bSpeed, car, obs, coins, pups, particles;
+    let state = 'menu'; // 'menu', 'playing', 'paused', 'gameover', 'shop', 'vitrine', 'tracks'
+    let score, dScore, dist, speed, bSpeed, car, obs, coins, pups, particles, ambientParticles;
     let shake, combo, comboT, maxCombo, roadOff, stripeOff, diff, frame;
-    let spawnT, coinT, puT, flash, totalSats;
+    let spawnT, coinT, puT, flash, totalSats, trackBannerTimer;
 
     function getUpgradeStats() {
       const sLvl = upgrades.shield || 1;
       const mLvl = upgrades.magnet || 1;
       const nLvl = upgrades.nitro || 1;
+      const curW = getActiveWorld();
+
+      let shieldTime = 360 + (sLvl - 1) * 90;
+      if (curW.perkCode === 'shield_boost') shieldTime = Math.floor(shieldTime * 1.30);
+
+      let magnetRadius = 160 + (mLvl - 1) * 40;
+      if (curW.perkCode === 'magnet_boost') magnetRadius = Math.floor(magnetRadius * 1.35);
+
+      let nitroTime = 180 + (nLvl - 1) * 90;
+      if (curW.perkCode === 'nitro_boost') nitroTime = Math.floor(nitroTime * 1.40);
+
       return {
-        shieldTime: 360 + (sLvl - 1) * 90,
+        shieldTime,
         magnetTime: 360 + (mLvl - 1) * 90,
-        magnetRadius: 160 + (mLvl - 1) * 40,
-        nitroTime: 180 + (nLvl - 1) * 90
+        magnetRadius,
+        nitroTime
       };
     }
 
@@ -879,12 +1197,14 @@
     }
 
     function initGame() {
-      score = 0; dScore = 0; dist = 0; speed = BASE_SPD; bSpeed = BASE_SPD;
-      car = makeCar(); obs = []; coins = []; pups = []; particles = [];
+      const curW = getActiveWorld();
+      const baseSpd = curW.perkCode === 'speed_boost' ? BASE_SPD * 1.08 : BASE_SPD;
+      score = 0; dScore = 0; dist = 0; speed = baseSpd; bSpeed = baseSpd;
+      car = makeCar(); obs = []; coins = []; pups = []; particles = []; ambientParticles = [];
       shake = { x: 0, y: 0, i: 0 }; combo = 0; comboT = 0; maxCombo = 0;
       roadOff = 0; stripeOff = 0; diff = 0; frame = 0;
       spawnT = 55; coinT = 20; puT = 320;
-      flash = { a: 0, c: '#fff' }; totalSats = 0;
+      flash = { a: 0, c: '#fff' }; totalSats = 0; trackBannerTimer = 160;
     }
     initGame();
 
@@ -980,6 +1300,12 @@
       highScores = highScores.slice(0, 5);
       saveVal('sr-hs', highScores);
 
+      if (!worldHighScores[activeWorldId]) worldHighScores[activeWorldId] = [];
+      worldHighScores[activeWorldId].push({ s: finalScore, d: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) });
+      worldHighScores[activeWorldId].sort((a, b) => b.s - a.s);
+      worldHighScores[activeWorldId] = worldHighScores[activeWorldId].slice(0, 5);
+      saveVal('sr-world-hs', worldHighScores);
+
       syncUI();
     }
 
@@ -987,8 +1313,13 @@
     function update(dt) {
       if (state !== 'playing') return;
       frame++;
-      const nMul = car.nit ? NITRO_M : 1;
-      speed = Math.min(MAX_SPD, bSpeed + dist * SPD_UP) * nMul;
+      const curW = getActiveWorld();
+      if (trackBannerTimer > 0) trackBannerTimer -= dt;
+
+      const currentNitroMult = curW.perkCode === 'nitro_boost' ? 2.15 : NITRO_M;
+      const nMul = car.nit ? currentNitroMult : 1;
+      const maxSpd = curW.perkCode === 'speed_boost' ? MAX_SPD * 1.10 : MAX_SPD;
+      speed = Math.min(maxSpd, bSpeed + dist * SPD_UP) * nMul;
       dist += speed * dt;
       diff = Math.floor(dist / 400);
       score += speed * dt * 0.28 * car.mult;
@@ -1044,8 +1375,13 @@
         }
         if (!c.collected && circHit(car.x, car.y, car.w / 2 + 5, c.x, c.y, c.sz)) {
           c.collected = true;
-          const pts = c.val * car.mult * (1 + combo * 0.1);
-          score += pts; totalSats += c.val; combo++; comboT = COMBO_T;
+          let satVal = c.val;
+          if (curW.perkCode === 'gold_boost') satVal += 2;
+          else if (curW.perkCode === 'speed_boost' && c.type === 'btc') satVal += 1;
+
+          const pts = satVal * car.mult * (1 + combo * 0.1);
+          score += pts; totalSats += satVal; combo++;
+          comboT = curW.perkCode === 'combo_boost' ? 140 : COMBO_T;
           if (combo > maxCombo) maxCombo = combo;
           const cc = c.type === 'btc' ? C.btc : c.type === 'ln' ? C.ln : C.sat;
           emitP(c.x, c.y, 8, cc, 'coin', 1); addShake(1.5); car.sq = 1.1; car.st = 0.9;
@@ -1089,6 +1425,28 @@
       } else { shake.x = shake.y = shake.i = 0; }
       if (flash.a > 0.01) flash.a *= 0.9; else flash.a = 0;
 
+      // Ambient Weather & Scenery Particles
+      if (ambientParticles && frame % 2 === 0 && ambientParticles.length < 48) {
+        const px = rand(0, V_W);
+        const py = curW.theme === 'volcano' ? V_H + 10 : -10;
+        const vx = curW.theme === 'desert' ? rand(0.4, 1.6) : rand(-0.4, 0.4);
+        const vy = curW.theme === 'volcano' ? rand(-2.8, -1.2) : rand(1.5, 3.5);
+        const sz = curW.theme === 'snow' ? rand(2, 4.5) : rand(1.5, 3.5);
+        const txt = curW.theme === 'matrix' ? (Math.random() < 0.5 ? '0' : '1') : '';
+        ambientParticles.push({
+          x: px, y: py, vx, vy, sz, life: 160, ml: 160,
+          col: curW.colors.particle, type: curW.theme, txt
+        });
+      }
+      if (ambientParticles) {
+        for (let i = ambientParticles.length - 1; i >= 0; i--) {
+          const ap = ambientParticles[i];
+          ap.x += ap.vx * dt; ap.y += ap.vy * dt; ap.life -= dt;
+          if (ap.type === 'snow') ap.x += Math.sin(frame * 0.05 + ap.sz) * 0.5;
+          if (ap.life <= 0 || ap.y > V_H + 20 || ap.y < -20) ambientParticles.splice(i, 1);
+        }
+      }
+
       updateHUD();
     }
 
@@ -1107,41 +1465,529 @@
       ctx.closePath();
     }
 
+
+    /* ======================================================= */
+    /* DYNAMIC PROCEDURAL LANDSCAPE RENDERERS PER WORLD        */
+    /* ======================================================= */
+
+    function drawCityLandscape(ctx, world, roadOff, frame) {
+      const step = 110;
+      const off = (roadOff * 2.2) % step;
+
+      // 1. Sidewalk Curbing
+      ctx.fillStyle = '#22252B';
+      ctx.fillRect(ROAD_L - 8, 0, 8, V_H);
+      ctx.fillRect(ROAD_R, 0, 8, V_H);
+
+      const curbStep = 24;
+      const curbOff = (roadOff * 2.2) % curbStep;
+      for (let y = -curbStep + curbOff; y < V_H + curbStep; y += curbStep) {
+        ctx.fillStyle = '#3A3F4B';
+        ctx.fillRect(ROAD_L - 8, y, 8, curbStep / 2);
+        ctx.fillRect(ROAD_R, y + curbStep / 2, 8, curbStep / 2);
+      }
+
+      // 2. Left Skyscrapers (x: 0 to ROAD_L - 10)
+      for (let y = -step + off; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off) / step);
+        const bW = 42, bH = 92;
+
+        ctx.fillStyle = seed % 2 === 0 ? '#15181F' : '#1C202A';
+        ctx.fillRect(2, y, bW, bH);
+        ctx.strokeStyle = 'rgba(247, 147, 26, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(2, y, bW, bH);
+
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 3; c++) {
+            const lit = ((seed * 7 + r * 3 + c) % 5) !== 0;
+            if (lit) {
+              const col = ((seed + r + c) % 4 === 0) ? '#00D4FF' : '#F7931A';
+              ctx.fillStyle = col;
+              ctx.fillRect(6 + c * 11, y + 8 + r * 13, 6, 7);
+            }
+          }
+        }
+
+        ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(23, y); ctx.lineTo(23, y - 14); ctx.stroke();
+        const flash = (Math.sin(frame * 0.1 + seed) > 0);
+        ctx.fillStyle = flash ? '#FF3333' : '#660000';
+        ctx.beginPath(); ctx.arc(23, y - 14, 2.5, 0, 6.28); ctx.fill();
+
+        if (seed % 3 === 0) {
+          ctx.fillStyle = 'rgba(247, 147, 26, 0.9)';
+          ctx.font = 'bold 9px "Space Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('₿ 21M', 23, y + bH - 6);
+        }
+      }
+
+      // 3. Right Skyscrapers (x: ROAD_R + 10 to V_W - 2)
+      for (let y = -step + off + 55; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off - 55) / step) + 10;
+        const rx = ROAD_R + 10;
+        const bW = 42, bH = 92;
+
+        ctx.fillStyle = seed % 2 === 0 ? '#181C24' : '#14171E';
+        ctx.fillRect(rx, y, bW, bH);
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rx, y, bW, bH);
+
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 3; c++) {
+            const lit = ((seed * 5 + r * 4 + c) % 4) !== 0;
+            if (lit) {
+              const col = ((seed + r) % 3 === 0) ? '#00FF88' : '#FFD54F';
+              ctx.fillStyle = col;
+              ctx.fillRect(rx + 5 + c * 11, y + 8 + r * 13, 6, 7);
+            }
+          }
+        }
+
+        ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(rx + 21, y); ctx.lineTo(rx + 21, y - 14); ctx.stroke();
+        const flash = (Math.sin(frame * 0.12 + seed) > 0);
+        ctx.fillStyle = flash ? '#F7931A' : '#774400';
+        ctx.beginPath(); ctx.arc(rx + 21, y - 14, 2.5, 0, 6.28); ctx.fill();
+
+        if (seed % 3 === 1) {
+          ctx.fillStyle = 'rgba(0, 212, 255, 0.9)';
+          ctx.font = 'bold 8px "Space Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('HODL', rx + 21, y + bH - 6);
+        }
+      }
+    }
+
+    function drawSnowLandscape(ctx, world, roadOff, frame) {
+      const step = 85;
+      const off = (roadOff * 2.2) % step;
+
+      // Soft snowbanks
+      ctx.fillStyle = '#C2D9EB';
+      for (let y = -100 + off; y < V_H + 100; y += 120) {
+        ctx.beginPath(); ctx.ellipse(ROAD_L - 18, y, 24, 40, 0.2, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(ROAD_R + 18, y + 60, 24, 40, -0.2, 0, 6.28); ctx.fill();
+      }
+
+      // Conifer Pine Trees with heavy snow
+      for (let y = -step + off; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off) / step);
+        const lx = ROAD_L - 26;
+
+        ctx.fillStyle = '#422817';
+        ctx.fillRect(lx - 3, y + 16, 6, 14);
+
+        const tiers = [
+          { dy: 16, w: 28, h: 12 },
+          { dy: 6, w: 22, h: 11 },
+          { dy: -3, w: 16, h: 10 }
+        ];
+        tiers.forEach(t => {
+          ctx.fillStyle = '#143825';
+          ctx.beginPath();
+          ctx.moveTo(lx, y + t.dy - t.h);
+          ctx.lineTo(lx + t.w / 2, y + t.dy);
+          ctx.lineTo(lx - t.w / 2, y + t.dy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(lx, y + t.dy - t.h);
+          ctx.lineTo(lx + t.w / 2.3, y + t.dy - t.h * 0.45);
+          ctx.quadraticCurveTo(lx, y + t.dy - t.h * 0.2, lx - t.w / 2.3, y + t.dy - t.h * 0.45);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Right side: Alternate tree and historic P2P Relay Mast
+        const ry = y + 42;
+        const rx = ROAD_R + 26;
+        if (seed % 3 === 0) {
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(rx - 8, ry + 22); ctx.lineTo(rx, ry - 18); ctx.lineTo(rx + 8, ry + 22);
+          ctx.moveTo(rx - 6, ry + 10); ctx.lineTo(rx + 6, ry + 10);
+          ctx.moveTo(rx - 3, ry); ctx.lineTo(rx + 3, ry);
+          ctx.stroke();
+
+          ctx.fillStyle = '#94A3B8';
+          ctx.beginPath(); ctx.arc(rx + 4, ry - 12, 5, 0.5, 3.5); ctx.fill();
+
+          const blink = (Math.sin(frame * 0.15 + seed) > 0);
+          ctx.fillStyle = blink ? '#22C55E' : '#14532D';
+          ctx.beginPath(); ctx.arc(rx, ry - 19, 3, 0, 6.28); ctx.fill();
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 7px "Space Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('NODE 1', rx, ry + 30);
+        } else {
+          ctx.fillStyle = '#422817';
+          ctx.fillRect(rx - 3, ry + 16, 6, 14);
+          tiers.forEach(t => {
+            ctx.fillStyle = '#143825';
+            ctx.beginPath();
+            ctx.moveTo(rx, ry + t.dy - t.h);
+            ctx.lineTo(rx + t.w / 2, ry + t.dy);
+            ctx.lineTo(rx - t.w / 2, ry + t.dy);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.moveTo(rx, ry + t.dy - t.h);
+            ctx.lineTo(rx + t.w / 2.3, ry + t.dy - t.h * 0.45);
+            ctx.quadraticCurveTo(rx, ry + t.dy - t.h * 0.2, rx - t.w / 2.3, ry + t.dy - t.h * 0.45);
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+      }
+    }
+
+    function drawMatrixLandscape(ctx, world, roadOff, frame) {
+      const step = 95;
+      const off = (roadOff * 2.2) % step;
+
+      // 1. Motherboard PCB traces
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.28)';
+      ctx.lineWidth = 1.5;
+      for (let y = -step + off; y < V_H + step; y += 45) {
+        ctx.beginPath();
+        ctx.moveTo(4, y); ctx.lineTo(24, y); ctx.lineTo(38, y + 14); ctx.lineTo(ROAD_L - 4, y + 14);
+        ctx.stroke();
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath(); ctx.arc(24, y, 2.5, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.arc(38, y + 14, 2.5, 0, 6.28); ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(V_W - 4, y + 20); ctx.lineTo(V_W - 24, y + 20); ctx.lineTo(V_W - 38, y + 6); ctx.lineTo(ROAD_R + 4, y + 6);
+        ctx.stroke();
+        ctx.fillStyle = '#10B981';
+        ctx.beginPath(); ctx.arc(V_W - 24, y + 20, 2.5, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.arc(V_W - 38, y + 6, 2.5, 0, 6.28); ctx.fill();
+      }
+
+      // 2. Cryptographic Server Monoliths
+      for (let y = -step + off; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off) / step);
+
+        ctx.fillStyle = '#081711';
+        ctx.fillRect(4, y, 38, 76);
+        ctx.strokeStyle = '#00FF88';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(4, y, 38, 76);
+
+        for (let l = 0; l < 4; l++) {
+          const on = (Math.sin(frame * 0.18 + seed * 2 + l) > 0);
+          ctx.fillStyle = on ? (l === 0 ? '#EF4444' : '#10B981') : '#064E3B';
+          ctx.fillRect(8 + l * 7, y + 6, 4, 3);
+        }
+
+        const formulas = ['p × q', 'RSA', 'e=65537', '🔑', 'd=e⁻¹', 'MD5'];
+        const form = formulas[Math.abs(seed) % formulas.length];
+        ctx.fillStyle = '#00FF88';
+        ctx.font = 'bold 8px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(form, 23, y + 42);
+
+        const ry = y + 48;
+        const rx = ROAD_R + 10;
+        ctx.fillStyle = '#0A1E16';
+        ctx.fillRect(rx, ry, 38, 76);
+        ctx.strokeStyle = '#34D399';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rx, ry, 38, 76);
+
+        for (let l = 0; l < 4; l++) {
+          const on = (Math.sin(frame * 0.15 + seed * 3 + l) > 0);
+          ctx.fillStyle = on ? '#00FF88' : '#042F2E';
+          ctx.fillRect(rx + 6 + l * 7, ry + 6, 4, 3);
+        }
+
+        const rForm = formulas[(Math.abs(seed) + 3) % formulas.length];
+        ctx.fillStyle = '#6EE7B7';
+        ctx.font = 'bold 8px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(rForm, rx + 19, ry + 42);
+      }
+    }
+
+    function drawDesertLandscape(ctx, world, roadOff, frame) {
+      const step = 95;
+      const off = (roadOff * 2.2) % step;
+
+      ctx.fillStyle = '#8C3812';
+      for (let y = -step + off; y < V_H + step; y += 70) {
+        ctx.fillRect(0, y, 14, 40);
+        ctx.fillRect(V_W - 14, y + 35, 14, 40);
+      }
+      ctx.fillStyle = '#D97736';
+      for (let y = -step + off + 20; y < V_H + step; y += 70) {
+        ctx.fillRect(10, y, 18, 30);
+        ctx.fillRect(V_W - 28, y + 25, 18, 30);
+      }
+
+      for (let y = -step + off; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off) / step);
+        const lx = 20;
+        ctx.fillStyle = '#E08848';
+        ctx.fillRect(lx - 8, y, 16, 75);
+        ctx.fillStyle = '#7C2D12';
+        ctx.fillRect(lx - 5, y + 6, 2, 63);
+        ctx.fillRect(lx, y + 6, 2, 63);
+        ctx.fillRect(lx + 4, y + 6, 2, 63);
+
+        ctx.fillStyle = '#FFA000';
+        ctx.fillRect(lx - 12, y, 24, 6);
+        ctx.fillRect(lx - 12, y + 69, 24, 6);
+
+        if (seed % 2 === 0) {
+          ctx.fillStyle = '#FFE082';
+          ctx.font = 'bold 7px "Space Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('CONTRACT', lx, y + 42);
+        }
+
+        const ry = y + 46;
+        const rx = ROAD_R + 25;
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - 10); ctx.lineTo(rx + 12, ry - 2); ctx.lineTo(rx + 8, ry + 12);
+        ctx.lineTo(rx - 8, ry + 10); ctx.lineTo(rx - 12, ry - 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FDE68A';
+        ctx.beginPath();
+        ctx.moveTo(rx - 2, ry - 8); ctx.lineTo(rx + 6, ry - 2); ctx.lineTo(rx, ry + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        if (Math.sin(frame * 0.12 + seed) > 0.4) {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry - 14); ctx.lineTo(rx + 4);
+          ctx.moveTo(rx - 9, ry - 5); ctx.lineTo(rx + 9, ry - 5);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#15803D';
+        ctx.fillRect(rx + 12, ry + 16, 5, 20);
+        ctx.fillRect(rx + 6, ry + 22, 6, 4);
+        ctx.fillRect(rx + 6, ry + 18, 4, 8);
+      }
+    }
+
+    function drawVolcanoLandscape(ctx, world, roadOff, frame) {
+      const step = 100;
+      const off = (roadOff * 2.2) % step;
+
+      const pulse = 0.7 + Math.sin(frame * 0.08) * 0.3;
+      ctx.fillStyle = 'rgba(255, 61, 0, ' + (pulse * 0.7) + ')';
+      ctx.fillRect(ROAD_L - 8, 0, 4, V_H);
+      ctx.fillRect(ROAD_R + 4, 0, 4, V_H);
+
+      for (let y = -step + off; y < V_H + step; y += 80) {
+        ctx.fillStyle = '#E11D48';
+        ctx.beginPath(); ctx.ellipse(ROAD_L - 22, y, 14, 22, 0.3, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#FB923C';
+        ctx.beginPath(); ctx.ellipse(ROAD_L - 22, y, 8, 14, 0.3, 0, 6.28); ctx.fill();
+
+        ctx.fillStyle = '#E11D48';
+        ctx.beginPath(); ctx.ellipse(ROAD_R + 22, y + 40, 14, 22, -0.3, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#FB923C';
+        ctx.beginPath(); ctx.ellipse(ROAD_R + 22, y + 40, 8, 14, -0.3, 0, 6.28); ctx.fill();
+      }
+
+      for (let y = -step + off; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off) / step);
+        const lx = 20;
+
+        ctx.fillStyle = '#1C1917';
+        ctx.fillRect(lx - 12, y, 24, 65);
+        ctx.strokeStyle = '#EA580C';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx - 12, y, 24, 65);
+
+        for (let s = 0; s < 4; s++) {
+          ctx.fillStyle = s % 2 === 0 ? '#F97316' : '#1C1917';
+          ctx.fillRect(lx - 10, y + 10 + s * 8, 20, 6);
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.beginPath(); ctx.arc(lx, y - 6, 8 + Math.sin(frame * 0.1 + seed) * 3, 0, 6.28); ctx.fill();
+
+        const ry = y + 50;
+        const rx = ROAD_R + 24;
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.moveTo(rx - 14, ry + 40); ctx.lineTo(rx - 8, ry - 10);
+        ctx.lineTo(rx + 4, ry - 18); ctx.lineTo(rx + 16, ry + 40);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#FF3D00';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rx - 4, ry - 6); ctx.lineTo(rx, ry + 12); ctx.lineTo(rx - 6, ry + 32);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF8C00';
+        ctx.font = 'bold 7px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PoW RIG', rx, ry + 25);
+      }
+    }
+
+    function drawOasisLandscape(ctx, world, roadOff, frame) {
+      const step = 90;
+      const off = (roadOff * 2.2) % step;
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+      ctx.lineWidth = 1.2;
+      for (let y = -step + off; y < V_H + step; y += 30) {
+        ctx.beginPath();
+        ctx.moveTo(4, y); ctx.quadraticCurveTo(20, y + 4, 38, y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ROAD_R + 8, y + 15); ctx.quadraticCurveTo(ROAD_R + 25, y + 19, V_W - 6, y + 15);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(ROAD_L - 6, 0, 6, V_H);
+      ctx.fillRect(ROAD_R, 0, 6, V_H);
+
+      ctx.fillStyle = '#00E5FF';
+      for (let y = -step + off; y < V_H + step; y += 22) {
+        ctx.fillRect(ROAD_L - 5, y, 4, 4);
+        ctx.fillRect(ROAD_R + 1, y + 11, 4, 4);
+      }
+
+      for (let y = -step + off; y < V_H + step; y += step) {
+        const seed = Math.floor((y - off) / step);
+        const lx = 20;
+
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(lx - 4, y + 55);
+        ctx.quadraticCurveTo(lx + 4, y + 25, lx, y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#2DD4BF';
+        ctx.lineWidth = 2;
+        for (let a = -1.2; a <= 1.2; a += 0.5) {
+          ctx.beginPath();
+          ctx.moveTo(lx, y);
+          ctx.quadraticCurveTo(lx + Math.sin(a) * 16, y - 8 + Math.cos(a) * 8, lx + Math.sin(a) * 22, y + 6);
+          ctx.stroke();
+        }
+
+        const ry = y + 45;
+        const rx = ROAD_R + 24;
+
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillRect(rx - 18, ry + 12, 36, 6);
+
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.45)';
+        ctx.beginPath(); ctx.arc(rx, ry + 12, 17, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#00E5FF'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rx - 12, ry + 12); ctx.lineTo(rx, ry - 3); ctx.lineTo(rx + 12, ry + 12);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 7px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('B-MONEY', rx, ry + 26);
+      }
+    }
+
+    function drawWorldLandscape(ctx, world, roadOff, frame) {
+      ctx.fillStyle = world.colors.shoulders;
+      ctx.fillRect(0, 0, V_W, V_H);
+
+      if (world.theme === 'city') drawCityLandscape(ctx, world, roadOff, frame);
+      else if (world.theme === 'snow') drawSnowLandscape(ctx, world, roadOff, frame);
+      else if (world.theme === 'matrix') drawMatrixLandscape(ctx, world, roadOff, frame);
+      else if (world.theme === 'desert') drawDesertLandscape(ctx, world, roadOff, frame);
+      else if (world.theme === 'volcano') drawVolcanoLandscape(ctx, world, roadOff, frame);
+      else if (world.theme === 'oasis') drawOasisLandscape(ctx, world, roadOff, frame);
+    }
+
+    function drawTrackIntroBanner(ctx, world, timer) {
+      const a = Math.min(1, timer / 28);
+      ctx.save();
+      ctx.globalAlpha = a;
+      const bw = 320, bh = 58, bx = (V_W - bw) / 2, by = 55;
+
+      ctx.fillStyle = 'rgba(27, 28, 26, 0.94)';
+      rrect(ctx, bx, by, bw, bh, 14); ctx.fill();
+      ctx.strokeStyle = world.colors.roadBorder;
+      ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 15px "Syne", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(world.emoji + '  ' + world.name.toUpperCase(), V_W / 2, by + 21);
+
+      ctx.fillStyle = world.colors.roadBorder;
+      ctx.font = 'bold 10px "Space Mono", monospace';
+      ctx.fillText(world.subtitle, V_W / 2, by + 37);
+
+      ctx.fillStyle = '#AEEFB1';
+      ctx.font = 'bold 9px "Space Mono", monospace';
+      ctx.fillText('★ ' + world.perkShort, V_W / 2, by + 50);
+
+      ctx.restore();
+    }
+
     function render(ctx) {
       ctx.save();
       const cw = ctx.canvas.width, ch = ctx.canvas.height;
       ctx.scale(cw / V_W, ch / V_H);
       ctx.translate(shake.x, shake.y);
 
-      /* 1. Left & Right Green Grass Shoulders */
-      ctx.fillStyle = C.grass;
-      ctx.fillRect(0, 0, V_W, V_H);
+      const curW = getActiveWorld();
 
-      /* Decorative Roadside Dots / Trees */
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-      const tOff = (roadOff * 2) % 100;
-      for (let y = -50 + tOff; y < V_H + 50; y += 90) {
-        ctx.beginPath(); ctx.arc(ROAD_L - 28, y, 14, 0, 6.28); ctx.fill();
-        ctx.beginPath(); ctx.arc(ROAD_R + 28, y + 45, 14, 0, 6.28); ctx.fill();
-      }
+      /* 1. Procedural World Landscape Shoulders */
+      drawWorldLandscape(ctx, curW, roadOff, frame);
 
-      /* 2. Asphalt Road Bed */
-      ctx.fillStyle = C.asphalt;
+      /* 2. World Asphalt Road Bed */
+      ctx.fillStyle = curW.colors.asphalt;
       ctx.fillRect(ROAD_L, 0, ROAD_W, V_H);
 
-      /* Gold Road Borders (border-x-4 border-bitcoin-gold) */
-      ctx.fillStyle = C.roadBorder;
+      /* World Road Borders */
+      ctx.fillStyle = curW.colors.roadBorder;
       ctx.fillRect(ROAD_L - 4, 0, 4, V_H);
       ctx.fillRect(ROAD_R, 0, 4, V_H);
 
-      /* Active Player Lane Highlight (bg-bitcoin-gold/5) */
+      if (curW.colors.roadBorderGlow) {
+        ctx.fillStyle = curW.colors.roadBorderGlow;
+        ctx.fillRect(ROAD_L - 7, 0, 3, V_H);
+        ctx.fillRect(ROAD_R + 4, 0, 3, V_H);
+      }
+
+      /* Active Player Lane Highlight */
       if (state === 'playing') {
-        ctx.fillStyle = C.laneActive;
+        ctx.fillStyle = curW.colors.laneActive;
         ctx.fillRect(laneX(car.lane) - LANE_W / 2, 0, LANE_W, V_H);
       }
 
       /* Dashed Lane Dividers */
-      ctx.strokeStyle = C.laneStripe;
+      ctx.strokeStyle = curW.colors.laneStripe;
       ctx.lineWidth = 2;
       ctx.setLineDash([24, 22]);
       ctx.lineDashOffset = -stripeOff;
@@ -1156,14 +2002,38 @@
       for (const p of pups) if (!p.collected) drawPU(ctx, p);
       for (const o of obs) drawObs(ctx, o);
       for (const p of particles) if (p.type === 'tire') drawPart(ctx, p);
-      if (state !== 'menu' && state !== 'shop' && state !== 'vitrine') drawCar(ctx);
+      if (state !== 'menu' && state !== 'shop' && state !== 'vitrine' && state !== 'tracks') drawCar(ctx);
       for (const p of particles) if (p.type !== 'tire') drawPart(ctx, p);
+
+      /* 4. Ambient Weather Particles per World */
+      if (ambientParticles) {
+        for (const ap of ambientParticles) {
+          const a = Math.min(1, ap.life / 35);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = ap.col;
+          if (ap.type === 'matrix') {
+            ctx.font = 'bold ' + Math.floor(ap.sz * 3.2) + 'px "Space Mono", monospace';
+            ctx.fillText(ap.txt, ap.x, ap.y);
+          } else if (ap.type === 'oasis') {
+            ctx.strokeStyle = ap.col; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.sz, 0, 6.28); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.sz, 0, 6.28); ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
 
       /* Flash Screen Effect */
       if (flash.a > 0.01) {
         ctx.fillStyle = flash.c; ctx.globalAlpha = flash.a;
         ctx.fillRect(-20, -20, V_W + 40, V_H + 40);
         ctx.globalAlpha = 1;
+      }
+
+      /* Track Introduction Banner during race start */
+      if (state === 'playing' && trackBannerTimer > 0) {
+        drawTrackIntroBanner(ctx, curW, trackBannerTimer);
       }
 
       ctx.restore();
@@ -1374,6 +2244,7 @@
     const panelCrash = document.getElementById('panelCrash');
     const panelShop = document.getElementById('panelShop');
     const panelVitrine = document.getElementById('panelVitrine');
+    const panelTracks = document.getElementById('panelTracks');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
@@ -1388,7 +2259,9 @@
 
     function syncUI() {
       // Hide all panels
-      [panelMenu, panelPause, panelCrash, panelShop, panelVitrine].forEach(p => p.classList.add('hidden'));
+      [panelMenu, panelPause, panelCrash, panelShop, panelVitrine, panelTracks].forEach(p => {
+        if (p) p.classList.add('hidden');
+      });
 
       if (state === 'playing') {
         hudEl.classList.remove('hidden');
@@ -1432,8 +2305,97 @@
         renderShop();
       } else if (state === 'vitrine') {
         panelVitrine.classList.remove('hidden');
+      } else if (state === 'tracks') {
+        panelTracks.classList.remove('hidden');
+        renderTracksList();
       }
+      updateTrackUI();
       updateAudioUI();
+    }
+
+    function updateTrackUI() {
+      const cur = getActiveWorld();
+      const nameEl = document.getElementById('menuTrackName');
+      if (nameEl) nameEl.textContent = cur.name;
+      const descEl = document.getElementById('menuTrackDesc');
+      if (descEl) descEl.textContent = cur.subtitle;
+      const iconBox = document.getElementById('menuTrackIconBox');
+      if (iconBox) {
+        iconBox.textContent = cur.emoji;
+        iconBox.style.backgroundColor = cur.colors.shoulders;
+        iconBox.style.borderColor = cur.colors.roadBorder;
+      }
+      const perkBadge = document.getElementById('menuTrackPerkBadge');
+      if (perkBadge) {
+        perkBadge.textContent = '★ ' + cur.perkShort.toUpperCase();
+        perkBadge.style.color = cur.accentCol;
+      }
+      const recEl = document.getElementById('menuTrackRecord');
+      if (recEl) {
+        const wHS = worldHighScores[cur.id] && worldHighScores[cur.id].length ? worldHighScores[cur.id][0].s : 0;
+        recEl.textContent = wHS > 0 ? 'RECORD : ' + wHS.toLocaleString('fr-FR') + ' PTS' : 'RECORD : AUCUN';
+      }
+
+      const pauseBadge = document.getElementById('pauseTrackBadge');
+      if (pauseBadge) pauseBadge.textContent = cur.emoji + ' ' + cur.name;
+      const crashBadge = document.getElementById('crashTrackBadge');
+      if (crashBadge) crashBadge.textContent = cur.emoji + ' ' + cur.name;
+    }
+
+    function renderTracksList() {
+      const container = document.getElementById('tracksCardsList');
+      if (!container) return;
+      container.innerHTML = '';
+      const wEl = document.getElementById('walletSatsTracks');
+      if (wEl) wEl.textContent = walletSats.toLocaleString('fr-FR') + ' SATS';
+
+      WORLDS.forEach(w => {
+        const isSelected = w.id === activeWorldId;
+        const wHS = worldHighScores[w.id] && worldHighScores[w.id].length ? worldHighScores[w.id][0].s : 0;
+
+        const card = document.createElement('article');
+        card.className = 'w-full rounded-md ' + (isSelected ? 'bg-surface-container-lowest border-2 border-primary shadow-md' : 'bg-surface-container-lowest border border-outline-variant/20 hover:border-outline-variant/50') + ' p-gutter-lg flex flex-col gap-gutter-sm transition-all cursor-pointer';
+        card.onclick = (e) => {
+          if (e.target.tagName !== 'BUTTON') {
+            selectWorld(w.id);
+          }
+        };
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-DEFAULT flex items-center justify-center shrink-0 text-2xl shadow-inner border" style="background-color: ${w.colors.shoulders}; border-color: ${w.colors.roadBorder};">
+                ${w.emoji}
+              </div>
+              <div class="flex flex-col">
+                <div class="flex items-center gap-gutter-xs">
+                  <h2 class="font-headline text-headline-sm text-on-surface">${w.name}</h2>
+                  ${isSelected ? '<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-mono text-[11px] font-bold">ACTIF</span>' : ''}
+                </div>
+                <span class="font-mono text-label-sm" style="color: ${w.accentCol}; font-weight: 700;">${w.subtitle}</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="window.selectWorld('${w.id}'); event.stopPropagation();" class="min-h-10 px-gutter-md py-gutter-xs rounded-full ${isSelected ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high'} font-label text-label-sm shadow-sm transition-all active:scale-95 border border-outline-variant/30 shrink-0">
+              <span>${isSelected ? 'Sélectionné' : 'Choisir'}</span>
+            </button>
+          </div>
+
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty">${w.desc}</p>
+          
+          <div class="pt-1 flex flex-col gap-1 border-t border-outline-variant/15 text-label-sm font-mono">
+            <span class="text-on-surface-variant text-[11px]">${w.homage}</span>
+            <div class="flex items-center justify-between text-label-sm font-bold pt-1">
+              <span class="inline-flex items-center gap-1" style="color: ${w.accentCol};">
+                <span class="material-symbols-outlined text-sm">star</span>
+                <span>${w.perk}</span>
+              </span>
+              <span class="text-on-surface-variant tabular-nums">${wHS > 0 ? 'Record : ' + wHS.toLocaleString('fr-FR') + ' pts' : 'Pas de record'}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
     }
 
     function renderScoresList(elementId, count, currentScore) {
@@ -1658,6 +2620,10 @@
       state = 'vitrine';
       syncUI();
     }
+    function openTracks() {
+      state = 'tracks';
+      syncUI();
+    }
 
     // Attach Event Listeners to Buttons
     document.getElementById('btnStart').onclick = startPlaying;
@@ -1668,12 +2634,39 @@
     document.getElementById('btnBackVitrine').onclick = openMenu;
     document.getElementById('btnVitrinePlay').onclick = startPlaying;
 
+    // Track Navigation Buttons
+    const btnOpenTracks = document.getElementById('btnOpenTracks');
+    if (btnOpenTracks) btnOpenTracks.onclick = openTracks;
+    const btnBackTracks = document.getElementById('btnBackTracks');
+    if (btnBackTracks) btnBackTracks.onclick = openMenu;
+    const btnTracksPlay = document.getElementById('btnTracksPlay');
+    if (btnTracksPlay) btnTracksPlay.onclick = startPlaying;
+
+    const btnPrevTrack = document.getElementById('btnPrevTrack');
+    if (btnPrevTrack) btnPrevTrack.onclick = () => cycleWorld(-1);
+    const btnNextTrack = document.getElementById('btnNextTrack');
+    if (btnNextTrack) btnNextTrack.onclick = () => cycleWorld(1);
+    const btnMenuTrackDetails = document.getElementById('btnMenuTrackDetails');
+    if (btnMenuTrackDetails) btnMenuTrackDetails.onclick = openTracks;
+    const btnMenuAllTracks = document.getElementById('btnMenuAllTracks');
+    if (btnMenuAllTracks) btnMenuAllTracks.onclick = openTracks;
+
+    const btnPauseChangeTrack = document.getElementById('btnPauseChangeTrack');
+    if (btnPauseChangeTrack) btnPauseChangeTrack.onclick = openTracks;
+    const btnCrashChangeTrack = document.getElementById('btnCrashChangeTrack');
+    if (btnCrashChangeTrack) btnCrashChangeTrack.onclick = openTracks;
+
     document.getElementById('btnPause').onclick = () => { state = 'paused'; syncUI(); };
     document.getElementById('btnResume').onclick = resumePlaying;
     document.getElementById('btnRestart').onclick = startPlaying;
     document.getElementById('btnHome').onclick = openMenu;
     document.getElementById('btnRetry').onclick = startPlaying;
     document.getElementById('btnCrashShop').onclick = openShop;
+
+    // Window global bindings for inline onclicks
+    window.selectWorld = selectWorld;
+    window.cycleWorld = cycleWorld;
+    window.openTracks = openTracks;
 
     document.getElementById('btnAudioMenu').onclick = toggleMusic;
     document.getElementById('btnAudioHud').onclick = toggleMusic;
