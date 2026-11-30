@@ -1259,6 +1259,7 @@
         return val ? JSON.parse(val) : def;
       } catch (e) { return def; }
     }
+    const loadVal = loadSaved;
     function saveVal(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
@@ -1472,7 +1473,7 @@
     let duelPeer = null;
     let duelConn = null;
     let duelBc = null;
-    let duelNick = loadVal('sr-duel-nick', 'Pilote Satoshi');
+    let duelNick = loadSaved('sr-duel-nick', 'Pilote Satoshi');
     let duelCountdownTimer = null;
     let duelBroadcastTimer = null;
     let duelIsLocked = false;
