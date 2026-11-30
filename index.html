@@ -620,7 +620,7 @@
     const LANES = 3, LANE_W = ROAD_W / LANES;
     const CAR_W = 40, CAR_H = 72, CAR_Y = 560;
 
-    const BASE_SPD = 4.6, MAX_SPD = 14, SPD_UP = 0.0005, NITRO_M = 1.85;
+    const BASE_SPD = 2.0, MAX_SPD = 6.4, SPD_UP = 0.00075, NITRO_M = 1.75;
     const INVINCE_T = 60, COMBO_T = 90;
     const OBS_GAP = 68, COIN_GAP = 32, PU_GAP = 550;
 
@@ -883,7 +883,7 @@
       car = makeCar(); obs = []; coins = []; pups = []; particles = [];
       shake = { x: 0, y: 0, i: 0 }; combo = 0; comboT = 0; maxCombo = 0;
       roadOff = 0; stripeOff = 0; diff = 0; frame = 0;
-      spawnT = 35; coinT = 18; puT = 280;
+      spawnT = 55; coinT = 20; puT = 320;
       flash = { a: 0, c: '#fff' }; totalSats = 0;
     }
     initGame();
@@ -990,8 +990,8 @@
       const nMul = car.nit ? NITRO_M : 1;
       speed = Math.min(MAX_SPD, bSpeed + dist * SPD_UP) * nMul;
       dist += speed * dt;
-      diff = Math.floor(dist / 550);
-      score += speed * dt * 0.12 * car.mult;
+      diff = Math.floor(dist / 400);
+      score += speed * dt * 0.28 * car.mult;
       const sd = score - dScore; dScore += sd * 0.15; if (Math.abs(sd) < 1) dScore = score;
 
       const dx = car.tx - car.x;
@@ -1004,18 +1004,18 @@
       if (car.nit) { car.nitT -= dt; if (car.nitT <= 0) { car.nit = false; car.mult = 1; } }
       if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
 
-      roadOff = (roadOff + speed * dt * 4) % 40;
-      stripeOff = (stripeOff + speed * dt * 4) % 60;
+      roadOff = (roadOff + speed * dt * 3.5) % 40;
+      stripeOff = (stripeOff + speed * dt * 3.5) % 60;
       emitTire();
 
-      spawnT -= dt; if (spawnT <= 0) { spawnObs(); spawnT = Math.max(24, OBS_GAP - diff * 3.5) + rand(-8, 8); }
+      spawnT -= dt; if (spawnT <= 0) { spawnObs(); spawnT = Math.max(30, 68 - diff * 3.2) + rand(-8, 8); }
       coinT -= dt; if (coinT <= 0) { spawnCoins(); coinT = COIN_GAP + rand(-7, 7); }
       puT -= dt; if (puT <= 0) { spawnPU(); puT = PU_GAP + rand(-80, 80); }
 
       /* Obstacles */
       for (let i = obs.length - 1; i >= 0; i--) {
         const o = obs[i];
-        const os = (o.type === 'car_red' || o.type === 'car_blue') ? speed * 2 : speed * 3.4;
+        const os = (o.type === 'car_red' || o.type === 'car_blue') ? speed * 2.0 : speed * 3.2;
         o.y += os * dt;
         if (!o.passed && o.y - o.h / 2 > car.y + car.h / 2) {
           o.passed = true; score += 6 * car.mult;
@@ -1034,7 +1034,7 @@
       /* Coins */
       const upg = getUpgradeStats();
       for (let i = coins.length - 1; i >= 0; i--) {
-        const c = coins[i]; c.y += speed * 3.4 * dt; c.ph += 0.08 * dt;
+        const c = coins[i]; c.y += speed * 3.2 * dt; c.ph += 0.08 * dt;
         if (car.mag && !c.collected) {
           const ddx = car.x - c.x, ddy = car.y - c.y, d = Math.sqrt(ddx * ddx + ddy * ddy);
           if (d < upg.magnetRadius) {
@@ -1057,7 +1057,7 @@
 
       /* Power-ups */
       for (let i = pups.length - 1; i >= 0; i--) {
-        const p = pups[i]; p.y += speed * 3.4 * dt; p.ph += 0.06 * dt;
+        const p = pups[i]; p.y += speed * 3.2 * dt; p.ph += 0.06 * dt;
         if (!p.collected && circHit(car.x, car.y, car.w / 2 + 6, p.x, p.y, 18)) {
           p.collected = true; addShake(5); flash = { a: 0.35, c: '#fff' }; sfxPower();
           if (p.type === 'shield') {
@@ -1598,7 +1598,8 @@
     function updateHUD() {
       document.getElementById('hudScore').textContent = `₿ ${Math.floor(dScore).toLocaleString('fr-FR')}`;
       document.getElementById('hudSats').textContent = `${totalSats} SATS`;
-      document.getElementById('hudSpeed').textContent = `${speed.toFixed(1)}×`;
+      const displaySpeed = (speed / BASE_SPD).toFixed(1);
+      document.getElementById('hudSpeed').textContent = `${displaySpeed}×`;
       document.getElementById('hudDist').textContent = `${Math.floor(dist)} M`;
 
       // Combo Pill
