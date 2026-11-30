@@ -2,6 +2,9 @@
 <html lang="fr" class="h-full">
 <head>
   <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Satoshi Race — Arcade Mobile</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1c1a'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23f7931a'/%3E%3Ctext x='32' y='35' font-family='sans-serif' font-weight='900' font-size='28' fill='%231b1c1a' text-anchor='middle' dominant-baseline='middle'%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
@@ -264,8 +267,10 @@
           <!-- Game Title & Hero Visual -->
           <section class="flex flex-col items-center text-center gap-gutter-md">
             <div class="w-full overflow-hidden rounded-md bg-surface-container-lowest p-gutter-sm shadow-sm border border-outline-variant/20 relative group">
-              <!-- Hero Banner Image with fallback -->
-              <img id="heroImg" src="./hero_banner.png" alt="Satoshi Race Arcade" class="w-full h-44 object-cover rounded-sm block" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 800 400\'%3E%3Crect width=\'800\' height=\'400\' fill=\'%232f6a39\'/%3E%3Crect x=\'160\' width=\'480\' height=\'400\' fill=\'%2330312f\'/%3E%3Cline x1=\'320\' y1=\'0\' x2=\'320\' y2=\'400\' stroke=\'%23f2f0ed\' stroke-width=\'4\' stroke-dasharray=\'20 20\' opacity=\'0.3\'/%3E%3Cline x1=\'480\' y1=\'0\' x2=\'480\' y2=\'400\' stroke=\'%23f2f0ed\' stroke-width=\'4\' stroke-dasharray=\'20 20\' opacity=\'0.3\'/%3E%3Ccircle cx=\'400\' cy=\'200\' r=\'70\' fill=\'%23f7931a\'/%3E%3Ctext x=\'400\' y=\'215\' font-family=\'sans-serif\' font-weight=\'900\' font-size=\'80\' fill=\'%23fff\' text-anchor=\'middle\'%3E%E2%82%BF%3C/text%3E%3C/svg%3E';">
+              <!-- Dynamic World Landscape Hero Banner -->
+              <div id="heroBannerContainer" class="w-full h-44 rounded-sm overflow-hidden relative shadow-inner bg-inverse-surface flex items-center justify-center transition-all duration-300">
+                <!-- Dynamically populated with getHeroBannerSVG(activeWorldId) -->
+              </div>
             </div>
 
             <div class="flex flex-col items-center gap-gutter-xs">
@@ -1915,6 +1920,319 @@
       }
     }
 
+
+    /* --- Dynamic Landscape Vector Panoramas for Menu & Modal --- */
+    function getHeroBannerSVG(worldId) {
+      switch (worldId) {
+        case 'hal_finney':
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="snowSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/><stop offset="60%" stop-color="#1e293b"/><stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+              <linearGradient id="iceRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e2836"/><stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#snowSky)"/>
+            <polygon points="60,220 180,90 300,220" fill="#334155"/>
+            <polygon points="140,120 180,90 220,120" fill="#f8fafc"/>
+            <polygon points="260,220 400,60 540,220" fill="#1e293b"/>
+            <polygon points="340,110 400,60 460,110" fill="#ffffff"/>
+            <polygon points="500,220 620,100 740,220" fill="#334155"/>
+            <polygon points="580,130 620,100 660,130" fill="#f8fafc"/>
+            <rect y="210" width="800" height="150" fill="#d2e4f0"/>
+            <ellipse cx="200" cy="220" rx="250" ry="25" fill="#e2eef8"/>
+            <ellipse cx="600" cy="220" rx="250" ry="25" fill="#e2eef8"/>
+            <polygon points="320,210 480,210 560,360 240,360" fill="url(#iceRoad)"/>
+            <line x1="320" y1="210" x2="240" y2="360" stroke="#00D4FF" stroke-width="6"/>
+            <line x1="480" y1="210" x2="560" y2="360" stroke="#00D4FF" stroke-width="6"/>
+            <path d="M240,360 Q260,320 280,360 Z" fill="#ffffff"/>
+            <path d="M560,360 Q540,320 520,360 Z" fill="#ffffff"/>
+            <line x1="400" y1="210" x2="400" y2="360" stroke="#f0f8ff" stroke-width="4" stroke-dasharray="16 14"/>
+            <polygon points="120,240 100,280 140,280" fill="#143825"/>
+            <polygon points="120,240 105,260 135,260" fill="#ffffff"/>
+            <polygon points="120,260 90,310 150,310" fill="#143825"/>
+            <polygon points="120,260 100,285 140,285" fill="#ffffff"/>
+            <rect x="116" y="310" width="8" height="15" fill="#422817"/>
+            <polygon points="680,240 660,280 700,280" fill="#143825"/>
+            <polygon points="680,240 665,260 695,260" fill="#ffffff"/>
+            <polygon points="680,260 650,310 710,310" fill="#143825"/>
+            <polygon points="680,260 660,285 700,285" fill="#ffffff"/>
+            <rect x="676" y="310" width="8" height="15" fill="#422817"/>
+            <line x1="600" y1="220" x2="620" y2="120" stroke="#64748b" stroke-width="3"/>
+            <line x1="640" y1="220" x2="620" y2="120" stroke="#64748b" stroke-width="3"/>
+            <line x1="608" y1="180" x2="632" y2="180" stroke="#64748b" stroke-width="2"/>
+            <line x1="614" y1="150" x2="626" y2="150" stroke="#64748b" stroke-width="2"/>
+            <circle cx="620" cy="118" r="5" fill="#22c55e"/>
+            <circle cx="150" cy="80" r="3" fill="#ffffff" opacity="0.8"/>
+            <circle cx="280" cy="140" r="2.5" fill="#ffffff" opacity="0.9"/>
+            <circle cx="450" cy="90" r="3.5" fill="#ffffff" opacity="0.8"/>
+            <circle cx="680" cy="60" r="2" fill="#ffffff" opacity="0.7"/>
+            <circle cx="350" cy="260" r="3" fill="#ffffff" opacity="0.9"/>
+            <rect x="24" y="24" width="230" height="34" rx="17" fill="rgba(15,23,42,0.9)" stroke="#00D4FF" stroke-width="1.5"/>
+            <text x="139" y="46" font-family="'Space Mono', monospace" font-size="12" font-weight="bold" fill="#00D4FF" text-anchor="middle">❄️ CRÊTES HAL FINNEY</text>
+          </svg>`;
+
+        case 'ron_rivest':
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="matSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#020d08"/><stop offset="100%" stop-color="#061f14"/>
+              </linearGradient>
+              <linearGradient id="matRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0c2419"/><stop offset="100%" stop-color="#05140d"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#matSky)"/>
+            <line x1="0" y1="60" x2="800" y2="60" stroke="#00ff88" stroke-width="0.7" opacity="0.2"/>
+            <line x1="0" y1="120" x2="800" y2="120" stroke="#00ff88" stroke-width="0.7" opacity="0.2"/>
+            <line x1="0" y1="180" x2="800" y2="180" stroke="#00ff88" stroke-width="0.7" opacity="0.3"/>
+            <text x="50" y="80" font-family="'Space Mono', monospace" font-size="12" fill="#00ff88" opacity="0.4">1 0 1 0 0 1 1 0 1</text>
+            <text x="50" y="110" font-family="'Space Mono', monospace" font-size="12" fill="#00ff88" opacity="0.3">0 1 1 0 1 0 0 1 0</text>
+            <text x="620" y="70" font-family="'Space Mono', monospace" font-size="12" fill="#00ff88" opacity="0.4">e = 65537 mod n</text>
+            <text x="620" y="100" font-family="'Space Mono', monospace" font-size="12" fill="#00ff88" opacity="0.3">p × q = n (RSA)</text>
+            <rect y="190" width="800" height="170" fill="#06130e"/>
+            <path d="M40,210 L140,210 L180,260 L240,260" stroke="#00ff88" stroke-width="2.5" fill="none" opacity="0.7"/>
+            <circle cx="140" cy="210" r="5" fill="#f59e0b"/>
+            <circle cx="180" cy="260" r="5" fill="#00ff88"/>
+            <path d="M760,210 L660,210 L620,260 L560,260" stroke="#00ff88" stroke-width="2.5" fill="none" opacity="0.7"/>
+            <circle cx="660" cy="210" r="5" fill="#f59e0b"/>
+            <polygon points="320,190 480,190 560,360 240,360" fill="url(#matRoad)"/>
+            <line x1="320" y1="190" x2="240" y2="360" stroke="#00FF88" stroke-width="6"/>
+            <line x1="480" y1="190" x2="560" y2="360" stroke="#00FF88" stroke-width="6"/>
+            <line x1="400" y1="190" x2="400" y2="360" stroke="#5eead4" stroke-width="4" stroke-dasharray="16 14"/>
+            <rect x="100" y="140" width="60" height="160" rx="4" fill="#081711" stroke="#00ff88" stroke-width="1.5"/>
+            <rect x="110" y="150" width="8" height="4" fill="#ef4444"/>
+            <rect x="122" y="150" width="8" height="4" fill="#10b981"/>
+            <text x="130" y="210" font-family="'Space Mono', monospace" font-size="11" font-weight="bold" fill="#00ff88" text-anchor="middle">🔑 RSA</text>
+            <rect x="640" y="140" width="60" height="160" rx="4" fill="#081711" stroke="#00ff88" stroke-width="1.5"/>
+            <text x="670" y="210" font-family="'Space Mono', monospace" font-size="10" font-weight="bold" fill="#00ff88" text-anchor="middle">MD5</text>
+            <rect x="24" y="24" width="230" height="34" rx="17" fill="rgba(6,19,14,0.9)" stroke="#00FF88" stroke-width="1.5"/>
+            <text x="139" y="46" font-family="'Space Mono', monospace" font-size="12" font-weight="bold" fill="#00FF88" text-anchor="middle">🔢 RON RIVEST CRYPTOPLEX</text>
+          </svg>`;
+
+        case 'nick_szabo':
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="desSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4a1505"/><stop offset="50%" stop-color="#9a3412"/><stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="desRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3d261e"/><stop offset="100%" stop-color="#24140e"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#desSky)"/>
+            <polygon points="40,210 120,110 260,110 320,210" fill="#7c2d12"/>
+            <polygon points="260,210 360,90 480,90 560,210" fill="#9a3412"/>
+            <polygon points="500,210 580,120 720,120 780,210" fill="#7c2d12"/>
+            <rect y="200" width="800" height="160" fill="#c96a32"/>
+            <ellipse cx="200" cy="210" rx="220" ry="20" fill="#e07a38"/>
+            <ellipse cx="600" cy="210" rx="220" ry="20" fill="#e07a38"/>
+            <polygon points="320,200 480,200 560,360 240,360" fill="url(#desRoad)"/>
+            <line x1="320" y1="200" x2="240" y2="360" stroke="#FFA000" stroke-width="6"/>
+            <line x1="480" y1="200" x2="560" y2="360" stroke="#FFA000" stroke-width="6"/>
+            <line x1="400" y1="200" x2="400" y2="360" stroke="#ffe082" stroke-width="4" stroke-dasharray="16 14"/>
+            <rect x="130" y="160" width="22" height="120" fill="#ea580c"/>
+            <rect x="124" y="154" width="34" height="10" fill="#ffa000"/>
+            <rect x="124" y="274" width="34" height="10" fill="#ffa000"/>
+            <text x="141" y="225" font-family="'Space Mono', monospace" font-size="8" font-weight="bold" fill="#fff" transform="rotate(-90 141 225)" text-anchor="middle">BIT GOLD</text>
+            <rect x="650" y="160" width="22" height="120" fill="#ea580c"/>
+            <rect x="644" y="154" width="34" height="10" fill="#ffa000"/>
+            <rect x="644" y="274" width="34" height="10" fill="#ffa000"/>
+            <polygon points="200,280 215,268 225,285 210,295" fill="#f59e0b"/>
+            <polygon points="600,280 615,268 625,285 610,295" fill="#f59e0b"/>
+            <rect x="24" y="24" width="230" height="34" rx="17" fill="rgba(67,20,7,0.9)" stroke="#FFA000" stroke-width="1.5"/>
+            <text x="139" y="46" font-family="'Space Mono', monospace" font-size="12" font-weight="bold" fill="#FFA000" text-anchor="middle">🏜️ CANYONS NICK SZABO</text>
+          </svg>`;
+
+        case 'adam_back':
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="volkSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#180502"/><stop offset="60%" stop-color="#450a0a"/><stop offset="100%" stop-color="#7f1d1d"/>
+              </linearGradient>
+              <linearGradient id="volkRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#171717"/><stop offset="100%" stop-color="#0a0a0a"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#volkSky)"/>
+            <polygon points="20,220 140,80 240,220" fill="#1c1917"/>
+            <polygon points="200,220 340,60 480,220" fill="#292524"/>
+            <polygon points="120,95 140,80 160,95" fill="#ef4444"/>
+            <polygon points="320,75 340,60 360,75" fill="#ff3d00"/>
+            <polygon points="460,220 600,70 740,220" fill="#1c1917"/>
+            <rect y="210" width="800" height="150" fill="#2b0e07"/>
+            <ellipse cx="180" cy="260" rx="50" ry="15" fill="#ff3d00"/>
+            <ellipse cx="180" cy="260" rx="30" ry="8" fill="#fbbf24"/>
+            <ellipse cx="620" cy="260" rx="50" ry="15" fill="#ff3d00"/>
+            <ellipse cx="620" cy="260" rx="30" ry="8" fill="#fbbf24"/>
+            <polygon points="320,210 480,210 560,360 240,360" fill="url(#volkRoad)"/>
+            <line x1="320" y1="210" x2="240" y2="360" stroke="#FF3D00" stroke-width="6"/>
+            <line x1="480" y1="210" x2="560" y2="360" stroke="#FF3D00" stroke-width="6"/>
+            <line x1="400" y1="210" x2="400" y2="360" stroke="#ff8c00" stroke-width="4" stroke-dasharray="16 14"/>
+            <rect x="80" y="160" width="36" height="90" fill="#1c1917" stroke="#ea580c" stroke-width="1.5"/>
+            <rect x="84" y="175" width="28" height="6" fill="#f97316"/>
+            <circle cx="98" cy="150" r="14" fill="rgba(255,255,255,0.2)"/>
+            <rect x="24" y="24" width="230" height="34" rx="17" fill="rgba(30,8,4,0.9)" stroke="#FF3D00" stroke-width="1.5"/>
+            <text x="139" y="46" font-family="'Space Mono', monospace" font-size="12" font-weight="bold" fill="#FF3D00" text-anchor="middle">🌋 HASHCASH ADAM BACK</text>
+          </svg>`;
+
+        case 'wei_dai':
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="oasSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#082f49"/><stop offset="50%" stop-color="#0369a1"/><stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+              <linearGradient id="oasRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e2c3a"/><stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#oasSky)"/>
+            <rect y="190" width="800" height="170" fill="#0b5666"/>
+            <ellipse cx="400" cy="220" rx="380" ry="25" fill="#0ea5e9" opacity="0.4"/>
+            <circle cx="150" cy="200" r="45" fill="rgba(6,182,212,0.4)" stroke="#00e5ff" stroke-width="2"/>
+            <line x1="110" y1="200" x2="150" y2="160" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+            <line x1="150" y1="160" x2="190" y2="200" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="650" cy="200" r="45" fill="rgba(6,182,212,0.4)" stroke="#00e5ff" stroke-width="2"/>
+            <path d="M70,250 Q85,180 75,130" stroke="#94a3b8" stroke-width="4" fill="none"/>
+            <path d="M75,130 Q110,120 120,150" stroke="#2dd4bf" stroke-width="3" fill="none"/>
+            <path d="M75,130 Q40,115 30,140" stroke="#2dd4bf" stroke-width="3" fill="none"/>
+            <polygon points="320,190 480,190 560,360 240,360" fill="url(#oasRoad)"/>
+            <line x1="320" y1="190" x2="240" y2="360" stroke="#00E5FF" stroke-width="6"/>
+            <line x1="480" y1="190" x2="560" y2="360" stroke="#00E5FF" stroke-width="6"/>
+            <line x1="400" y1="190" x2="400" y2="360" stroke="#e0f7fa" stroke-width="4" stroke-dasharray="16 14"/>
+            <rect x="24" y="24" width="230" height="34" rx="17" fill="rgba(8,47,73,0.9)" stroke="#00E5FF" stroke-width="1.5"/>
+            <text x="139" y="46" font-family="'Space Mono', monospace" font-size="12" font-weight="bold" fill="#00E5FF" text-anchor="middle">🏝️ B-MONEY WEI DAI</text>
+          </svg>`;
+
+        default: // satoshi
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="satSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b0e14"/><stop offset="60%" stop-color="#1c1917"/><stop offset="100%" stop-color="#291e10"/>
+              </linearGradient>
+              <linearGradient id="satRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#262626"/><stop offset="100%" stop-color="#141414"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#satSky)"/>
+            <rect x="60" y="80" width="70" height="200" fill="#171717" stroke="#f7931a" stroke-width="1" opacity="0.8"/>
+            <rect x="75" y="100" width="10" height="8" fill="#f7931a"/>
+            <rect x="100" y="100" width="10" height="8" fill="#00d4ff"/>
+            <rect x="75" y="125" width="10" height="8" fill="#ffdd00"/>
+            <rect x="100" y="125" width="10" height="8" fill="#f7931a"/>
+            <rect x="180" y="40" width="90" height="240" fill="#1c1917" stroke="#f7931a" stroke-width="1.2"/>
+            <circle cx="225" cy="110" r="24" fill="#f7931a"/>
+            <text x="225" y="118" font-family="'Space Mono', monospace" font-size="24" font-weight="bold" fill="#1c1917" text-anchor="middle">₿</text>
+            <rect x="520" y="50" width="80" height="230" fill="#1c1917" stroke="#00d4ff" stroke-width="1.2"/>
+            <text x="560" y="110" font-family="'Space Mono', monospace" font-size="16" font-weight="bold" fill="#00d4ff" text-anchor="middle">21M</text>
+            <rect x="640" y="90" width="70" height="190" fill="#171717" stroke="#f7931a" stroke-width="1"/>
+            <rect y="210" width="800" height="150" fill="#101216"/>
+            <polygon points="320,210 480,210 560,360 240,360" fill="url(#satRoad)"/>
+            <line x1="320" y1="210" x2="240" y2="360" stroke="#F7931A" stroke-width="6"/>
+            <line x1="480" y1="210" x2="560" y2="360" stroke="#F7931A" stroke-width="6"/>
+            <line x1="400" y1="210" x2="400" y2="360" stroke="#fff8e7" stroke-width="4" stroke-dasharray="16 14"/>
+            <rect x="24" y="24" width="230" height="34" rx="17" fill="rgba(24,18,12,0.9)" stroke="#F7931A" stroke-width="1.5"/>
+            <text x="139" y="46" font-family="'Space Mono', monospace" font-size="12" font-weight="bold" fill="#F7931A" text-anchor="middle">🌆 VILLE DE SATOSHI</text>
+          </svg>`;
+      }
+    }
+
+    /* --- Procedural Road Bed Surface & Distinct Terrain Details per World --- */
+    function drawRoadBedAndDetails(ctx, curW, roadOff, frame) {
+      // 1. Base Road Surface
+      ctx.fillStyle = curW.colors.asphalt;
+      ctx.fillRect(ROAD_L, 0, ROAD_W, V_H);
+
+      // 2. Unmistakable In-Road Thematic Scenery & Terrain
+      if (curW.theme === 'snow') {
+        // HAL FINNEY: Snow banks on road & Slippery Ice Slicks
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.28)';
+        for (let y = -100 + ((roadOff * 3) % 180); y < V_H + 100; y += 180) {
+          ctx.beginPath(); ctx.ellipse(ROAD_L + 60, y, 38, 16, 0.35, 0, 6.28); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(ROAD_R - 65, y + 90, 44, 20, -0.3, 0, 6.28); ctx.fill();
+        }
+        ctx.fillStyle = '#FFFFFF';
+        for (let y = -60 + ((roadOff * 3) % 60); y < V_H + 60; y += 60) {
+          ctx.beginPath(); ctx.arc(ROAD_L, y, 14, -1.57, 1.57); ctx.fill();
+          ctx.beginPath(); ctx.arc(ROAD_R, y + 30, 14, 1.57, 4.71); ctx.fill();
+        }
+      } else if (curW.theme === 'matrix') {
+        // RON RIVEST: Glowing green PCB circuit traces right on the road lanes!
+        ctx.strokeStyle = 'rgba(0, 255, 136, 0.22)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < LANES; i++) {
+          const cx = laneX(i);
+          ctx.beginPath();
+          ctx.moveTo(cx - 20, 0); ctx.lineTo(cx - 20, V_H);
+          ctx.moveTo(cx + 20, 0); ctx.lineTo(cx + 20, V_H);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(0, 255, 136, 0.35)';
+        ctx.font = 'bold 11px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        for (let y = -80 + ((roadOff * 3) % 120); y < V_H + 80; y += 120) {
+          ctx.fillText('0 1 1 0 1', laneX(0), y);
+          ctx.fillText('RSA-4096', laneX(1), y + 60);
+          ctx.fillText('1 0 0 1 0', laneX(2), y);
+        }
+      } else if (curW.theme === 'desert') {
+        // NICK SZABO: Terracotta sand drifts and carved Bit Gold runes!
+        ctx.fillStyle = 'rgba(217, 119, 54, 0.28)';
+        for (let y = -100 + ((roadOff * 3) % 140); y < V_H + 100; y += 140) {
+          ctx.beginPath(); ctx.ellipse(ROAD_L + 80, y, 65, 20, 0.25, 0, 6.28); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(ROAD_R - 80, y + 70, 75, 22, -0.2, 0, 6.28); ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(255, 179, 0, 0.35)';
+        ctx.lineWidth = 1.5;
+        for (let y = -120 + ((roadOff * 3) % 200); y < V_H + 120; y += 200) {
+          ctx.strokeRect(laneX(1) - 25, y - 18, 50, 36);
+          ctx.fillStyle = 'rgba(255, 224, 130, 0.45)';
+          ctx.font = 'bold 9px "Space Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('BIT GOLD', laneX(1), y + 4);
+        }
+      } else if (curW.theme === 'volcano') {
+        // ADAM BACK: Glowing incandescent red/orange magma cracks across the road!
+        const pulse = 0.75 + Math.sin(frame * 0.1) * 0.25;
+        ctx.strokeStyle = 'rgba(255, 61, 0, ' + (pulse * 0.8) + ')';
+        ctx.lineWidth = 2.5;
+        for (let y = -90 + ((roadOff * 3) % 150); y < V_H + 90; y += 150) {
+          ctx.beginPath();
+          ctx.moveTo(ROAD_L, y);
+          ctx.lineTo(ROAD_L + 70, y + 15);
+          ctx.lineTo(ROAD_L + 120, y - 10);
+          ctx.lineTo(ROAD_L + 180, y + 20);
+          ctx.lineTo(ROAD_R, y);
+          ctx.stroke();
+        }
+      } else if (curW.theme === 'oasis') {
+        // WEI DAI: Translucent glass water viewports beneath the road!
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.28)';
+        for (let y = -100 + ((roadOff * 3) % 160); y < V_H + 100; y += 160) {
+          rrect(ctx, ROAD_L + 25, y - 25, ROAD_W - 50, 50, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#00E5FF';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      } else {
+        // VILLE DE SATOSHI: Cyberpunk neon amber road grids and ₿ holograms!
+        ctx.strokeStyle = 'rgba(247, 147, 26, 0.16)';
+        ctx.lineWidth = 1;
+        for (let y = -40 + ((roadOff * 3) % 50); y < V_H + 40; y += 50) {
+          ctx.beginPath(); ctx.moveTo(ROAD_L, y); ctx.lineTo(ROAD_R, y); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(247, 147, 26, 0.22)';
+        ctx.font = 'bold 36px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        for (let y = -140 + ((roadOff * 3) % 240); y < V_H + 140; y += 240) {
+          ctx.fillText('₿', laneX(1), y);
+        }
+      }
+    }
+
     function drawWorldLandscape(ctx, world, roadOff, frame) {
       ctx.fillStyle = world.colors.shoulders;
       ctx.fillRect(0, 0, V_W, V_H);
@@ -1965,9 +2283,8 @@
       /* 1. Procedural World Landscape Shoulders */
       drawWorldLandscape(ctx, curW, roadOff, frame);
 
-      /* 2. World Asphalt Road Bed */
-      ctx.fillStyle = curW.colors.asphalt;
-      ctx.fillRect(ROAD_L, 0, ROAD_W, V_H);
+      /* 2. World Asphalt Road Bed with Thematic Surface Scenery */
+      drawRoadBedAndDetails(ctx, curW, roadOff, frame);
 
       /* World Road Borders */
       ctx.fillStyle = curW.colors.roadBorder;
@@ -2315,6 +2632,10 @@
 
     function updateTrackUI() {
       const cur = getActiveWorld();
+      const heroContainer = document.getElementById('heroBannerContainer');
+      if (heroContainer) {
+        heroContainer.innerHTML = getHeroBannerSVG(cur.id);
+      }
       const nameEl = document.getElementById('menuTrackName');
       if (nameEl) nameEl.textContent = cur.name;
       const descEl = document.getElementById('menuTrackDesc');
@@ -2362,9 +2683,13 @@
         };
 
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-gutter-md">
+          <!-- Panoramic Landscape Preview Banner -->
+          <div class="w-full h-24 rounded-sm overflow-hidden relative shadow-inner border" style="border-color: ${w.colors.roadBorder};">
+            ${getHeroBannerSVG(w.id)}
+          </div>
+          <div class="flex items-start justify-between gap-gutter-md pt-1">
             <div class="flex items-center gap-gutter-md">
-              <div class="w-12 h-12 rounded-DEFAULT flex items-center justify-center shrink-0 text-2xl shadow-inner border" style="background-color: ${w.colors.shoulders}; border-color: ${w.colors.roadBorder};">
+              <div class="w-10 h-10 rounded-DEFAULT flex items-center justify-center shrink-0 text-xl shadow-inner border" style="background-color: ${w.colors.shoulders}; border-color: ${w.colors.roadBorder};">
                 ${w.emoji}
               </div>
               <div class="flex flex-col">
