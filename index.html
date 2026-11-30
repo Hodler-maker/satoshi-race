@@ -563,9 +563,14 @@
             <span>Changer de circuit</span>
           </button>
 
-          <button id="btnCrashShop" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
+          <button id="btnCrashShop" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30 cursor-pointer">
             <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
             <span>Boutique</span>
+          </button>
+
+          <button id="btnCrashHome" type="button" class="w-full min-h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant font-label text-label-sm transition-colors hover:text-on-surface border border-outline-variant/25 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">home</span>
+            <span>Menu principal</span>
           </button>
         </footer>
       </div>
@@ -1534,6 +1539,7 @@
       roadOff = 0; stripeOff = 0; diff = 0; frame = 0;
       spawnT = 55; coinT = 20; puT = 320;
       flash = { a: 0, c: '#fff' }; totalSats = 0; trackBannerTimer = 160;
+      duelIsLocked = false;
     }
     initGame();
 
@@ -3414,6 +3420,7 @@
     /* --- Flow Control & Navigation --- */
     function startPlaying() {
       isDuelMode = false;
+      duelIsLocked = false;
       initGame();
       state = 'playing';
       sfxStart();
@@ -3426,25 +3433,30 @@
     }
     function openMenu() {
       isDuelMode = false;
+      duelIsLocked = false;
       state = 'menu';
       syncUI();
     }
     function openShop() {
       isDuelMode = false;
+      duelIsLocked = false;
       state = 'shop';
       syncUI();
     }
     function openVitrine() {
       isDuelMode = false;
+      duelIsLocked = false;
       state = 'vitrine';
       syncUI();
     }
     function openTracks() {
       isDuelMode = false;
+      duelIsLocked = false;
       state = 'tracks';
       syncUI();
     }
     function openDuel() {
+      duelIsLocked = false;
       state = 'duel';
       syncUI();
     }
@@ -3967,6 +3979,8 @@
     document.getElementById('btnHome').onclick = openMenu;
     document.getElementById('btnRetry').onclick = startPlaying;
     document.getElementById('btnCrashShop').onclick = openShop;
+    const btnCrashHome = document.getElementById('btnCrashHome');
+    if (btnCrashHome) btnCrashHome.onclick = openMenu;
 
     // Window global bindings for inline onclicks
     window.selectWorld = selectWorld;
@@ -3976,15 +3990,15 @@
     document.getElementById('btnAudioMenu').onclick = toggleMusic;
     document.getElementById('btnAudioHud').onclick = toggleMusic;
 
-    // Mobile Steer Buttons (Pointer, Touch, Click with Debounce)
+    // Mobile Steer Buttons (Ultra-Responsive, Zero Double-Firing)
     let lastSteerT = 0;
     function steer(dir, e) {
       if (e) {
         if (e.cancelable) e.preventDefault();
         e.stopPropagation();
       }
-      const now = Date.now();
-      if (now - lastSteerT < 60) return;
+      const now = performance.now();
+      if (now - lastSteerT < 140) return;
       lastSteerT = now;
       moveLane(dir);
     }
@@ -3992,10 +4006,12 @@
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
     if (btnLeft && btnRight) {
-      ['pointerdown', 'touchstart', 'click'].forEach(evt => {
-        btnLeft.addEventListener(evt, (e) => steer(-1, e), { passive: false });
-        btnRight.addEventListener(evt, (e) => steer(1, e), { passive: false });
-      });
+      btnLeft.addEventListener('pointerdown', (e) => steer(-1, e));
+      btnRight.addEventListener('pointerdown', (e) => steer(1, e));
+      btnLeft.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+      btnRight.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+      btnLeft.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
+      btnRight.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
     }
 
     // Shop Category Tabs
@@ -4024,11 +4040,7 @@
     /* --- Keyboard Controls --- */
     document.addEventListener('keydown', function(e) {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      if (state === 'menu') {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startPlaying(); }
-        return;
-      }
-      if (state === 'duel' || state === 'duel_result') {
+      if (state === 'menu' || state === 'duel' || state === 'duel_result') {
         return;
       }
       if (state === 'gameover') {
@@ -4053,6 +4065,7 @@
     let touchS = null;
     const canvas = document.getElementById('c');
     canvas.addEventListener('touchstart', function(e) {
+      if (state !== 'playing') return; // Do not intercept touches when in menu / dialogs
       const t = e.touches[0];
       touchS = { x: t.clientX, y: t.clientY, t: Date.now() };
     }, { passive: true });
@@ -4061,18 +4074,14 @@
       if (!touchS) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - touchS.x, dy = t.clientY - touchS.y, dt = Date.now() - touchS.t;
-      if (state === 'duel' || state === 'duel_result') { touchS = null; return; }
-      if (state === 'menu') { startPlaying(); touchS = null; return; }
-      if (state === 'gameover') { startPlaying(); touchS = null; return; }
-      if (state === 'paused') { resumePlaying(); touchS = null; return; }
-
-      if (dt < 400 && Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy)) {
-        moveLane(dx < 0 ? -1 : 1);
-      } else if (dt < 400 && Math.abs(dx) < 25) {
-        const r = canvas.getBoundingClientRect();
-        moveLane(t.clientX - r.left < r.width / 2 ? -1 : 1);
-      }
       touchS = null;
+
+      // Only handle swipe gestures when actively racing
+      if (state === 'playing') {
+        if (dt < 400 && Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          moveLane(dx < 0 ? -1 : 1);
+        }
+      }
     }, { passive: true });
 
     /* Audio Unlock on First Touch/Click */
