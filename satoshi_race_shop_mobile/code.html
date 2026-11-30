@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satoshi Race — Shop Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#944600',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#B95A00',
+        'on-primary-container': '#FFFBFF',
+        'secondary': '#2F6A39',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#AEEFB1',
+        'on-secondary-container': '#336F3D',
+        'tertiary': '#005EA4',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#0077CD',
+        'on-tertiary-container': '#FDFCFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'bitcoin-gold': '#F7931A',
+        'lightning-yellow': '#FFDD00',
+        'nitro-orange': '#FF4400',
+        'shield-cyan': '#00D4FF',
+        'magnet-magenta': '#C026D3',
+        'surface': '#FBF9F6',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F5F3F0',
+        'surface-container': '#EFEEEB',
+        'surface-container-high': '#EAE8E5',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#564337',
+        'outline': '#897265',
+        'outline-variant': '#DDC1B2',
+        'inverse-surface': '#30312F',
+        'inverse-on-surface': '#F2F0ED',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-stat': ['20px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between gap-gutter-xl pb-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div class="flex flex-col gap-gutter-xl">
+      <!-- Contextual Task Header -->
+      <header class="px-page-margin pt-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Retour au menu" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95">
+            <span class="material-symbols-outlined">arrow_back</span>
+          </button>
+          <h1 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Boutique</h1>
+        </div>
+
+        <!-- Sats Balance Pill -->
+        <!-- COMPONENT: badge-status -->
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-mono text-label-sm tabular-nums">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">toll</span>
+          <span data-design-text-token="label-sm">4 280 SATS</span>
+        </span>
+      </header>
+
+      <!-- Category Tabs -->
+      <nav class="px-page-margin" aria-label="Catégories de la boutique">
+        <div class="grid grid-cols-2 gap-gutter-sm p-gutter-xs rounded-full bg-surface-container-low" role="tablist">
+          <button id="tab-chassis" type="button" role="tab" aria-selected="true" aria-controls="panel-chassis" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Châssis</span>
+          </button>
+          <button id="tab-upgrades" type="button" role="tab" aria-selected="false" aria-controls="panel-upgrades" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface">
+            <span data-design-text-token="label-lg">Bonus</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Main Shop Panels -->
+      <main class="px-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- Panel 1: Car Chassis / Skins -->
+        <section id="panel-chassis" role="tabpanel" aria-labelledby="tab-chassis" class="flex flex-col gap-gutter-md">
+          <!-- Equipped Car Card -->
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-md bg-surface-container-lowest p-gutter-lg shadow-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-14 h-20 rounded-DEFAULT bg-inverse-surface flex items-center justify-center shrink-0">
+                <div class="w-8 h-14 rounded-sm bg-bitcoin-gold flex flex-col items-center justify-between p-gutter-xs">
+                  <div class="w-5 h-2.5 rounded-sm bg-inverse-surface"></div>
+                  <span class="font-mono text-label-sm text-on-surface leading-none">₿</span>
+                  <div class="w-4 h-2 rounded-sm bg-inverse-surface"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-label-sm text-secondary" data-design-text-token="label-sm">ÉQUIPÉ</span>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bolide Satoshi</h2>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">Châssis d&#39;origine ambre Bitcoin</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container shrink-0" aria-label="Sélectionné">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            </span>
+          </article>
+
+          <!-- Car 2: Racing Green -->
+          <!-- COMPONENT: card-filled -->
+          <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full rounded-md bg-surface-container-low p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-14 h-20 rounded-DEFAULT bg-inverse-surface flex items-center justify-center shrink-0">
+                <div class="w-8 h-14 rounded-sm bg-secondary flex flex-col items-center justify-between p-gutter-xs">
+                  <div class="w-5 h-2.5 rounded-sm bg-inverse-surface"></div>
+                  <span class="font-mono text-label-sm text-on-secondary leading-none">⚡</span>
+                  <div class="w-4 h-2 rounded-sm bg-inverse-surface"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Éclair Vert</h2>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">Carrosserie circuit haute adhérence</p>
+                <span class="font-mono text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">1 500 SATS</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 shrink-0">
+              <span data-design-text-token="label-lg">Acheter</span>
+            </button>
+          </article>
+
+          <!-- Car 3: Cobalt -->
+          <!-- COMPONENT: card-filled -->
+          <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full rounded-md bg-surface-container-low p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-14 h-20 rounded-DEFAULT bg-inverse-surface flex items-center justify-center shrink-0">
+                <div class="w-8 h-14 rounded-sm bg-tertiary flex flex-col items-center justify-between p-gutter-xs">
+                  <div class="w-5 h-2.5 rounded-sm bg-inverse-surface"></div>
+                  <span class="font-mono text-label-sm text-on-tertiary leading-none">₿</span>
+                  <div class="w-4 h-2 rounded-sm bg-inverse-surface"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Turbo Cobalt</h2>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">Aérodynamique bleue de nuit</p>
+                <span class="font-mono text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">3 200 SATS</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 shrink-0">
+              <span data-design-text-token="label-lg">Acheter</span>
+            </button>
+          </article>
+
+          <!-- Car 4: Locked / Insufficient Sats -->
+          <!-- COMPONENT: card-filled -->
+          <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full rounded-md bg-surface-container-low p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-14 h-20 rounded-DEFAULT bg-inverse-surface flex items-center justify-center shrink-0">
+                <div class="w-8 h-14 rounded-sm bg-error flex flex-col items-center justify-between p-gutter-xs">
+                  <div class="w-5 h-2.5 rounded-sm bg-inverse-surface"></div>
+                  <span class="font-mono text-label-sm text-on-error leading-none">₿</span>
+                  <div class="w-4 h-2 rounded-sm bg-inverse-surface"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Flèche Carmin</h2>
+                <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">Édition spéciale Grand Prix</p>
+                <span class="font-mono text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">5 800 SATS</span>
+              </div>
+            </div>
+            <button type="button" disabled class="min-h-11 px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm cursor-not-allowed shrink-0">
+              <span data-design-text-token="label-sm">Verrouillé</span>
+            </button>
+          </article>
+        </section>
+
+        <!-- Panel 2: Power-up Upgrades (hidden by default) -->
+        <section id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" class="hidden flex-col gap-gutter-md">
+          <article class="w-full rounded-md bg-surface-container-lowest p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-DEFAULT bg-tertiary text-on-tertiary shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bouclier</h2>
+                  <span class="font-mono text-label-sm text-tertiary tabular-nums" data-design-text-token="label-sm">NIV. 2/5</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Durée +1,5s par niveau</p>
+                <span class="font-mono text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">800 SATS</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 shrink-0">
+              <span data-design-text-token="label-lg">Améliorer</span>
+            </button>
+          </article>
+
+          <article class="w-full rounded-md bg-surface-container-lowest p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-DEFAULT bg-secondary text-on-secondary shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aimant à sats</h2>
+                  <span class="font-mono text-label-sm text-secondary tabular-nums" data-design-text-token="label-sm">NIV. 3/5</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Rayon d&#39;attraction +25%</p>
+                <span class="font-mono text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">1 200 SATS</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 shrink-0">
+              <span data-design-text-token="label-lg">Améliorer</span>
+            </button>
+          </article>
+
+          <article class="w-full rounded-md bg-surface-container-lowest p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-DEFAULT bg-primary text-on-primary shrink-0">
+                <span class="material-symbols-outlined" aria-hidden="true">local_fire_department</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Nitro ×2</h2>
+                  <span class="font-mono text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">NIV. 1/5</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Passe la pointe à 4,5s</p>
+                <span class="font-mono text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">950 SATS</span>
+              </div>
+            </div>
+            <button type="button" class="min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 shrink-0">
+              <span data-design-text-token="label-lg">Améliorer</span>
+            </button>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bottom Action -->
+    <footer class="px-page-margin pt-gutter-md">
+      <!-- COMPONENT: button-with-icon -->
+      <a href="https://www.satoshi-race.vercel.app" target="_blank" rel="noopener noreferrer" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <span class="material-symbols-outlined" aria-hidden="true">sports_motorsports</span>
+        <span data-design-text-token="label-lg">Lancer une course</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabChassis = document.getElementById('tab-chassis');
+      const tabUpgrades = document.getElementById('tab-upgrades');
+      const panelChassis = document.getElementById('panel-chassis');
+      const panelUpgrades = document.getElementById('panel-upgrades');
+
+      function selectTab(active) {
+        const isChassis = active === 'chassis';
+        tabChassis.setAttribute('aria-selected', String(isChassis));
+        tabUpgrades.setAttribute('aria-selected', String(!isChassis));
+
+        tabChassis.className = isChassis
+          ? 'min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change'
+          : 'min-h-11 px-gutter-lg py-gutter-sm rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface';
+
+        tabUpgrades.className = !isChassis
+          ? 'min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change'
+          : 'min-h-11 px-gutter-lg py-gutter-sm rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface';
+
+        if (isChassis) {
+          panelChassis.classList.remove('hidden');
+          panelChassis.classList.add('flex');
+          panelUpgrades.classList.add('hidden');
+          panelUpgrades.classList.remove('flex');
+        } else {
+          panelUpgrades.classList.remove('hidden');
+          panelUpgrades.classList.add('flex');
+          panelChassis.classList.add('hidden');
+          panelChassis.classList.remove('flex');
+        }
+      }
+
+      tabChassis.addEventListener('click', function () { selectTab('chassis'); });
+      tabUpgrades.addEventListener('click', function () { selectTab('upgrades'); });
+    })();
+  </script>
+
+
+</body></html>
