@@ -9,6 +9,16 @@
   <title>Satoshi Race — Arcade Mobile</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1c1a'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23f7931a'/%3E%3Ctext x='32' y='35' font-family='sans-serif' font-weight='900' font-size='28' fill='%231b1c1a' text-anchor='middle' dominant-baseline='middle'%3E%E2%82%BF%3C/text%3E%3C/svg%3E">
 
+  <!-- PeerJS WebRTC P2P for 1v1 Live Duels -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+  <script>
+    if (typeof Peer === 'undefined') {
+      var s = document.createElement('script');
+      s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      document.head.appendChild(s);
+    }
+  </script>
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -151,6 +161,16 @@
     <!-- Scrim / Dimmed backdrop for overlays -->
     <div id="bgScrim" class="absolute inset-0 bg-on-surface/75 backdrop-blur-[2px] z-10 hidden transition-opacity duration-surface-enter pointer-events-none"></div>
 
+    <!-- Duel Countdown Overlay (3-2-1-GO!) -->
+    <div id="duelCountdownOverlay" class="absolute inset-0 z-40 bg-on-surface/85 backdrop-blur-sm flex flex-col items-center justify-center hidden pointer-events-none transition-all duration-300">
+      <div id="duelCountdownNumber" class="font-display text-8xl font-black text-bitcoin-gold drop-shadow-[0_10px_30px_rgba(247,147,26,0.9)] scale-125 transition-transform duration-200">
+        3
+      </div>
+      <div id="duelCountdownSub" class="font-headline text-lg font-bold text-surface tracking-widest uppercase mt-4 animate-pulse">
+        Préparez-vous !
+      </div>
+    </div>
+
     <!-- Active Gameplay HUD (z-20) -->
     <div id="hud" class="absolute inset-0 z-20 flex flex-col justify-between pointer-events-none p-gutter-md hidden">
       <!-- Top HUD Header -->
@@ -223,6 +243,23 @@
                 <div id="nitroBar" class="w-full h-full bg-nitro-orange rounded-full transition-all"></div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Duel Live Versus Bar (Active in Duel Mode) -->
+        <div id="duelHudBar" class="hidden w-full rounded-md bg-inverse-surface/90 backdrop-blur-md px-gutter-md py-1.5 shadow-lg flex items-center justify-between border border-bitcoin-gold/50 text-surface select-none pointer-events-auto">
+          <div class="flex items-center gap-1.5 overflow-hidden">
+            <span class="w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0"></span>
+            <span id="duelHudMyName" class="font-mono text-xs font-bold truncate max-w-[70px]">Moi</span>
+            <span id="duelHudMyDist" class="font-mono text-xs text-bitcoin-gold tabular-nums shrink-0">0m</span>
+          </div>
+          <div id="duelHudGapPill" class="px-2 py-0.5 rounded-full bg-surface/15 font-mono text-[11px] font-bold tabular-nums text-surface">
+            <span id="duelHudGap">0 M</span>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-hidden">
+            <span id="duelHudRivalDist" class="font-mono text-xs text-shield-cyan tabular-nums shrink-0">0m</span>
+            <span id="duelHudRivalName" class="font-mono text-xs font-bold text-shield-cyan truncate max-w-[70px]">Rival</span>
+            <span id="duelHudRivalStatusDot" class="w-2 h-2 rounded-full bg-shield-cyan shrink-0"></span>
           </div>
         </div>
       </header>
@@ -327,9 +364,16 @@
           <!-- Main Actions -->
           <section class="flex flex-col gap-gutter-md">
             <!-- Start Button -->
-            <button id="btnStart" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-all duration-state-change ease-state-change hover:bg-primary-container active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <button id="btnStart" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-all duration-state-change ease-state-change hover:bg-primary-container active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer">
               <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
-              <span>Lancer la course</span>
+              <span>Lancer la course solo</span>
+            </button>
+
+            <!-- Duel Button -->
+            <button id="btnOpenDuel" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-nitro-orange via-bitcoin-gold to-lightning-yellow text-inverse-surface font-label text-label-lg shadow-lg transition-all duration-state-change ease-state-change hover:scale-[1.02] active:scale-95 border border-bitcoin-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bitcoin-gold cursor-pointer">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">swords</span>
+              <span class="font-bold tracking-wide">Mode Duel 1v1 (Code)</span>
+              <span class="ml-1 px-2 py-0.5 text-[11px] font-mono bg-inverse-surface text-bitcoin-gold rounded-full font-black uppercase shadow-sm">EN DIRECT</span>
             </button>
 
             <!-- Tracks Button -->
@@ -504,9 +548,14 @@
 
         <!-- Bottom Actions -->
         <footer class="px-page-margin flex flex-col gap-gutter-md">
-          <button id="btnRetry" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95">
+          <button id="btnRetry" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-95 cursor-pointer">
             <span class="material-symbols-outlined" aria-hidden="true">replay</span>
-            <span>Rejouer</span>
+            <span>Rejouer en solo</span>
+          </button>
+
+          <button id="btnCrashDuel" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-nitro-orange to-bitcoin-gold text-inverse-surface font-label text-label-lg shadow-md transition-colors duration-state-change hover:brightness-110 active:scale-95 border border-bitcoin-gold/50 cursor-pointer">
+            <span class="material-symbols-outlined" aria-hidden="true">swords</span>
+            <span class="font-bold">Défier un ami en 1v1</span>
           </button>
 
           <button id="btnCrashChangeTrack" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
@@ -723,6 +772,217 @@
         </footer>
       </div>
 
+      <!-- ========================================== -->
+      <!-- 7. MODE DUEL 1V1 (satoshi_race_duel_mobile)-->
+      <!-- ========================================== -->
+      <div id="panelDuel" class="w-full flex-1 flex flex-col justify-between gap-gutter-lg pb-section hidden fade-enter">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Top Header -->
+          <header class="px-page-margin pt-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <button id="btnBackDuel" type="button" aria-label="Retour au menu" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30 cursor-pointer">
+                <span class="material-symbols-outlined">arrow_back</span>
+              </button>
+              <div class="flex flex-col">
+                <h1 class="font-headline text-headline-sm text-on-surface flex items-center gap-2">
+                  <span>Mode Duel 1v1</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-gradient-to-r from-nitro-orange to-bitcoin-gold text-inverse-surface font-mono font-black uppercase">LIVE</span>
+                </h1>
+                <span class="font-body text-body-sm text-on-surface-variant">Affronte un ami en direct sur le même parcours</span>
+              </div>
+            </div>
+          </header>
+
+          <main class="px-page-margin flex flex-col gap-gutter-md">
+            <!-- Pilot Nickname Card -->
+            <article class="rounded-md bg-surface-container-lowest p-gutter-md shadow-sm border border-outline-variant/30 flex flex-col gap-gutter-xs">
+              <label for="duelNicknameInput" class="font-label text-label-sm text-on-surface-variant font-bold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-primary">badge</span>
+                <span>Ton pseudo de pilote</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="duelNicknameInput" type="text" maxlength="15" placeholder="Pilote Satoshi" class="flex-1 bg-surface-container-low border border-outline-variant/40 rounded-sm px-3 py-2 text-on-surface font-mono text-sm focus:outline-none focus:border-primary transition-colors">
+                <button id="btnSaveNickname" type="button" class="px-3 py-2 rounded-sm bg-surface-container-high text-on-surface font-label text-xs font-bold hover:bg-surface-container-highest transition-colors cursor-pointer">
+                  OK
+                </button>
+              </div>
+            </article>
+
+            <!-- Duel Navigation Tabs -->
+            <div class="flex rounded-full bg-surface-container-low p-1 border border-outline-variant/20">
+              <button id="tabDuelCreate" type="button" class="flex-1 py-2 px-3 rounded-full font-label text-label-sm font-bold transition-all bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-base">add_circle</span>
+                <span>Créer un duel</span>
+              </button>
+              <button id="tabDuelJoin" type="button" class="flex-1 py-2 px-3 rounded-full font-label text-label-sm font-bold transition-all text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-base">login</span>
+                <span>Rejoindre</span>
+              </button>
+            </div>
+
+            <!-- Tab 1: Create Duel Section -->
+            <section id="secDuelCreate" class="flex flex-col gap-gutter-md">
+              <!-- Track & Rules info -->
+              <article class="rounded-md bg-surface-container-lowest p-gutter-md shadow-sm border border-outline-variant/20 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">Circuit choisi</span>
+                  <span id="duelSelectedTrackTag" class="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold">🌆 Ville de Satoshi</span>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-outline-variant/15 text-xs text-on-surface-variant">
+                  <span>Règle : <strong>Mort Subite</strong> (Le 1er qui crash perd)</span>
+                  <span>Obstacles : <strong>100% synchronisés</strong></span>
+                </div>
+              </article>
+
+              <!-- Generate Button (Shown before code generation) -->
+              <div id="duelCreateActionBox" class="flex flex-col gap-2">
+                <button id="btnGenerateDuelCode" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-all hover:bg-primary-container active:scale-95 cursor-pointer">
+                  <span class="material-symbols-outlined">key</span>
+                  <span>Générer un Code de Salon</span>
+                </button>
+              </div>
+
+              <!-- Lobby / Code Display Box (Shown after code generation) -->
+              <div id="duelLobbyBox" class="hidden flex flex-col gap-gutter-md">
+                <article class="rounded-md bg-gradient-to-b from-inverse-surface to-inverse-surface/95 text-inverse-on-surface p-gutter-lg shadow-xl border border-bitcoin-gold/40 flex flex-col items-center text-center gap-gutter-md relative overflow-hidden">
+                  <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-bitcoin-gold/10 blur-xl pointer-events-none"></div>
+                  
+                  <span class="text-xs font-mono uppercase tracking-widest text-bitcoin-gold font-bold">Code de ton salon</span>
+                  
+                  <div class="flex items-center justify-center gap-2">
+                    <span id="duelGeneratedCode" class="font-mono text-3xl md:text-4xl font-black text-lightning-yellow tracking-widest px-4 py-2 rounded-md bg-surface-container-lowest/10 border border-bitcoin-gold/40 select-all">
+                      SAT-0000
+                    </span>
+                  </div>
+
+                  <p class="text-xs text-surface/80 max-w-xs">
+                    Transmets ce code à ton adversaire pour qu'il le saisisse dans son jeu !
+                  </p>
+
+                  <div class="grid grid-cols-2 gap-2 w-full pt-1">
+                    <button id="btnCopyDuelCode" type="button" class="min-h-10 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-surface/15 hover:bg-surface/25 text-surface font-label text-xs font-bold transition-all border border-surface/20 active:scale-95 cursor-pointer">
+                      <span class="material-symbols-outlined text-sm">content_copy</span>
+                      <span id="copyCodeText">Copier le code</span>
+                    </button>
+                    <button id="btnShareDuelLink" type="button" class="min-h-10 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-bitcoin-gold text-on-surface hover:brightness-110 font-label text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer">
+                      <span class="material-symbols-outlined text-sm">share</span>
+                      <span>Partager le lien</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- Rival Status Card -->
+                <article id="duelHostRivalStatusCard" class="rounded-md bg-surface-container-lowest p-gutter-md shadow-sm border border-outline-variant/30 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div id="duelWaitingSpinner" class="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0"></div>
+                    <div class="flex flex-col">
+                      <span id="duelHostStatusTitle" class="font-label text-sm font-bold text-on-surface">En attente d'un adversaire...</span>
+                      <span id="duelHostStatusSub" class="text-xs text-on-surface-variant">Partage-lui le code ci-dessus</span>
+                    </div>
+                  </div>
+                  <span id="duelRivalBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-secondary/15 text-secondary font-mono font-bold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+                    <span>CONNECTÉ</span>
+                  </span>
+                </article>
+
+                <!-- Start Race Button (for Host once guest is connected) -->
+                <button id="btnHostStartDuel" type="button" class="hidden w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-nitro-orange via-bitcoin-gold to-lightning-yellow text-inverse-surface font-label text-label-lg shadow-lg hover:brightness-110 active:scale-95 border border-bitcoin-gold/50 cursor-pointer animate-pulse">
+                  <span class="material-symbols-outlined text-2xl">sports_motorsports</span>
+                  <span class="font-extrabold tracking-wide">LANCER LE DUEL (3-2-1)</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Tab 2: Join Duel Section -->
+            <section id="secDuelJoin" class="hidden flex flex-col gap-gutter-md">
+              <article class="rounded-md bg-surface-container-lowest p-gutter-lg shadow-sm border border-outline-variant/30 flex flex-col gap-gutter-md text-center">
+                <div class="flex flex-col gap-1">
+                  <h2 class="font-headline text-base font-bold text-on-surface">Entre le code de ton adversaire</h2>
+                  <p class="font-body text-xs text-on-surface-variant">Saisis le code (ex: 7429 ou SAT-7429)</p>
+                </div>
+
+                <div class="w-full flex flex-col items-center gap-2">
+                  <input id="duelJoinCodeInput" type="text" maxlength="12" placeholder="SAT-0000" class="w-full text-center uppercase tracking-widest font-mono text-2xl py-3 px-4 rounded-md bg-surface-container-low border-2 border-outline-variant/40 focus:border-primary focus:outline-none transition-colors">
+                </div>
+
+                <button id="btnSubmitJoinDuel" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md transition-all hover:bg-primary-container active:scale-95 cursor-pointer">
+                  <span class="material-symbols-outlined">login</span>
+                  <span>Rejoindre le salon</span>
+                </button>
+
+                <!-- Join Status Box -->
+                <div id="duelJoinStatusBox" class="hidden p-3 rounded-md bg-surface-container-low text-xs flex items-center justify-center gap-2 font-mono">
+                  <span id="duelJoinStatusIcon" class="material-symbols-outlined text-sm animate-spin">sync</span>
+                  <span id="duelJoinStatusText">Connexion au salon...</span>
+                </div>
+              </article>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 8. RÉSULTAT DE DUEL (satoshi_race_duel_res)-->
+      <!-- ========================================== -->
+      <div id="panelDuelResult" class="w-full flex-1 flex flex-col justify-between gap-gutter-lg pb-section hidden fade-enter">
+        <main class="px-page-margin pt-gutter-xl flex flex-col gap-gutter-md">
+          <!-- Victory/Defeat Banner -->
+          <article id="duelResultHeroCard" class="w-full rounded-md p-gutter-lg shadow-lg flex flex-col items-center text-center gap-gutter-sm border border-outline-variant/30">
+            <div id="duelResultIconCircle" class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-inner">
+              🏆
+            </div>
+            <h1 id="duelResultTitle" class="font-headline text-2xl font-black text-on-surface uppercase tracking-tight">
+              Victoire Épique !
+            </h1>
+            <p id="duelResultSubtitle" class="font-body text-xs text-on-surface-variant max-w-xs">
+              Tu as survécu plus longtemps que ton adversaire !
+            </p>
+            <!-- Reward Pill -->
+            <div id="duelResultRewardPill" class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bitcoin-gold/20 text-bitcoin-gold border border-bitcoin-gold/40 font-mono text-xs font-bold">
+              <span>+100 SATS BONUS DUEL</span>
+            </div>
+          </article>
+
+          <!-- Head-to-Head Stats Comparison -->
+          <article class="w-full rounded-md bg-surface-container-lowest p-gutter-md shadow-sm border border-outline-variant/30 flex flex-col gap-gutter-sm">
+            <h2 class="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold text-center">
+              Statistiques du duel
+            </h2>
+
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <!-- Player Column -->
+              <div class="rounded-sm bg-surface-container-low p-2.5 flex flex-col gap-1 border border-outline-variant/20">
+                <span id="duelStatMyName" class="font-headline text-xs font-bold text-primary truncate">Moi</span>
+                <span id="duelStatMyDist" class="font-mono text-lg font-bold text-on-surface">0 m</span>
+                <span class="text-[11px] text-on-surface-variant font-mono" id="duelStatMyScore">₿ 0</span>
+                <span id="duelStatMyStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary/15 text-secondary inline-block mx-auto mt-1">SURVIVANT</span>
+              </div>
+
+              <!-- Rival Column -->
+              <div class="rounded-sm bg-surface-container-low p-2.5 flex flex-col gap-1 border border-outline-variant/20">
+                <span id="duelStatRivalName" class="font-headline text-xs font-bold text-shield-cyan truncate">Rival</span>
+                <span id="duelStatRivalDist" class="font-mono text-lg font-bold text-on-surface">0 m</span>
+                <span class="text-[11px] text-on-surface-variant font-mono" id="duelStatRivalScore">₿ 0</span>
+                <span id="duelStatRivalStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-error/15 text-error inline-block mx-auto mt-1">CRASHÉ</span>
+              </div>
+            </div>
+          </article>
+        </main>
+
+        <!-- Result Action Buttons -->
+        <footer class="px-page-margin flex flex-col gap-gutter-sm">
+          <button id="btnDuelRematch" type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-nitro-orange via-bitcoin-gold to-lightning-yellow text-inverse-surface font-label text-label-lg shadow-md transition-all hover:brightness-110 active:scale-95 border border-bitcoin-gold/50 cursor-pointer">
+            <span class="material-symbols-outlined">replay</span>
+            <span class="font-bold">Revanche Immédiate</span>
+          </button>
+          <button id="btnDuelBackMenu" type="button" class="w-full min-h-11 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-surface-container-low text-on-surface font-label text-label-md transition-colors hover:bg-surface-container-high active:scale-95 border border-outline-variant/30 cursor-pointer">
+            <span class="material-symbols-outlined">home</span>
+            <span>Retour au menu</span>
+          </button>
+        </footer>
+      </div>
+
     </div>
   </div>
 
@@ -749,7 +1009,25 @@
     const OBS_GAP = 68, COIN_GAP = 32, PU_GAP = 550;
 
     function laneX(l) { return ROAD_L + LANE_W * l + LANE_W / 2; }
-    const rand = (a, b) => Math.random() * (b - a) + a;
+
+    /* --- Seeded PRNG for Synchronised 1v1 Duels --- */
+    let duelSeed = 12345;
+    let duelRngState = 12345;
+    let isDuelMode = false;
+    function initDuelRng(seed) {
+      duelSeed = (seed >>> 0) || 12345;
+      duelRngState = duelSeed;
+    }
+    function duelMulberry32() {
+      let t = duelRngState += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    const rand = (a, b) => {
+      const val = isDuelMode ? duelMulberry32() : Math.random();
+      return val * (b - a) + a;
+    };
     const randI = (a, b) => Math.floor(rand(a, b + 1));
 
     /* --- Design System Palettes --- */
@@ -1053,6 +1331,20 @@
       setTimeout(() => tone(554, 0.09, 'square', 0.04), 75);
       setTimeout(() => tone(659, 0.15, 'square', 0.05), 150);
     }
+    function sfxDuelBeep(isGo) {
+      if (isGo) {
+        tone(880, 0.25, 'triangle', 0.09);
+        setTimeout(() => tone(1174.66, 0.35, 'square', 0.08), 70);
+      } else {
+        tone(440, 0.12, 'square', 0.06);
+      }
+    }
+    function sfxDuelWin() {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((f, idx) => {
+        setTimeout(() => tone(f, 0.18, 'square', 0.07), idx * 110);
+      });
+    }
 
     /* Web Audio Chiptune Soundtrack */
     const NOTE_F = {
@@ -1164,10 +1456,40 @@
     }
 
     /* --- Game State & Variables --- */
-    let state = 'menu'; // 'menu', 'playing', 'paused', 'gameover', 'shop', 'vitrine', 'tracks'
+    let state = 'menu'; // 'menu', 'playing', 'paused', 'gameover', 'shop', 'vitrine', 'tracks', 'duel', 'duel_result'
     let score, dScore, dist, speed, bSpeed, car, obs, coins, pups, particles, ambientParticles;
     let shake, combo, comboT, maxCombo, roadOff, stripeOff, diff, frame;
     let spawnT, coinT, puT, flash, totalSats, trackBannerTimer;
+
+    /* --- Duel 1v1 State & Variables --- */
+    let duelRole = null; // 'host' | 'guest'
+    let duelCode = '';
+    let duelPeer = null;
+    let duelConn = null;
+    let duelBc = null;
+    let duelNick = loadVal('sr-duel-nick', 'Pilote Satoshi');
+    let duelCountdownTimer = null;
+    let duelBroadcastTimer = null;
+    let duelIsLocked = false;
+    let duelWinnerDeclared = false;
+    let duelResultData = { won: false, myDist: 0, myScore: 0, mySats: 0, rivalDist: 0, rivalScore: 0, rivalNick: 'Rival' };
+    let duelRival = {
+      connected: false,
+      nick: 'Rival',
+      skinId: 'classic',
+      x: laneX(1),
+      y: CAR_Y,
+      targetX: laneX(1),
+      lane: 1,
+      dist: 0,
+      score: 0,
+      sats: 0,
+      speed: 1,
+      nit: false,
+      shd: false,
+      mag: false,
+      crashed: false
+    };
 
     function getUpgradeStats() {
       const sLvl = upgrades.shield || 1;
@@ -1242,7 +1564,7 @@
     function addShake(n) { shake.i = Math.min(shake.i + n, 20); }
 
     function moveLane(dir) {
-      if (state !== 'playing') return;
+      if (state !== 'playing' || duelIsLocked) return;
       const nl = car.lane + dir;
       if (nl < 0 || nl >= LANES) return;
       car.lane = nl; car.tx = laneX(nl);
@@ -1290,6 +1612,17 @@
     }
 
     function doGameOver() {
+      if (isDuelMode) {
+        addShake(18);
+        emitP(car.x, car.y, 45, C.error, 'explosion', 2.4);
+        emitP(car.x, car.y, 25, C.gold, 'spark', 1.6);
+        flash = { a: 0.7, c: '#BA1A1A' };
+        sfxHit();
+        broadcastDuelMsg({ type: 'crashed', finalDist: dist, finalScore: score, finalSats: totalSats });
+        handleDuelCrash(false);
+        return;
+      }
+
       state = 'gameover';
       addShake(18);
       emitP(car.x, car.y, 45, C.error, 'explosion', 2.4);
@@ -1322,6 +1655,15 @@
       frame++;
       const curW = getActiveWorld();
       if (trackBannerTimer > 0) trackBannerTimer -= dt;
+
+      if (isDuelMode && duelRival.connected) {
+        duelRival.x += (duelRival.targetX - duelRival.x) * 0.25 * dt;
+      }
+
+      if (duelIsLocked) {
+        car.tilt *= 0.88;
+        return;
+      }
 
       const currentNitroMult = curW.perkCode === 'nitro_boost' ? 2.15 : NITRO_M;
       const nMul = car.nit ? currentNitroMult : 1;
@@ -2321,7 +2663,8 @@
       for (const p of pups) if (!p.collected) drawPU(ctx, p);
       for (const o of obs) drawObs(ctx, o);
       for (const p of particles) if (p.type === 'tire') drawPart(ctx, p);
-      if (state !== 'menu' && state !== 'shop' && state !== 'vitrine' && state !== 'tracks') drawCar(ctx);
+      if (isDuelMode) drawRivalCar(ctx);
+      if (state !== 'menu' && state !== 'shop' && state !== 'vitrine' && state !== 'tracks' && state !== 'duel' && state !== 'duel_result') drawCar(ctx);
       for (const p of particles) if (p.type !== 'tire') drawPart(ctx, p);
 
       /* 4. Ambient Weather Particles per World */
@@ -2428,6 +2771,119 @@
 
       ctx.restore();
       ctx.globalAlpha = 1;
+    }
+
+    function drawRivalCar(ctx) {
+      if (!isDuelMode || !duelRival.connected || duelRival.crashed) return;
+
+      const diffDist = duelRival.dist - dist;
+      const rivalY = CAR_Y - diffDist * 2.2;
+      const rivalX = duelRival.x || laneX(duelRival.lane || 1);
+
+      // Off-screen Ahead Indicator
+      if (rivalY < -30) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 212, 255, 0.9)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        rrect(ctx, Math.max(50, Math.min(V_W - 130, rivalX - 40)), 12, 80, 22, 11);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1b1c1a';
+        ctx.font = 'bold 10px "Space Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`▲ ${duelRival.nick} +${Math.round(diffDist)}m`, Math.max(50, Math.min(V_W - 130, rivalX - 40)) + 40, 23);
+        ctx.restore();
+        return;
+      }
+
+      // Off-screen Behind Indicator
+      if (rivalY > V_H + 40) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 68, 0, 0.9)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        rrect(ctx, Math.max(50, Math.min(V_W - 130, rivalX - 40)), V_H - 32, 80, 22, 11);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px "Space Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`▼ ${duelRival.nick} ${Math.round(diffDist)}m`, Math.max(50, Math.min(V_W - 130, rivalX - 40)) + 40, V_H - 21);
+        ctx.restore();
+        return;
+      }
+
+      // Draw Rival Car on Track
+      ctx.save();
+      ctx.translate(rivalX, rivalY);
+      const hw = CAR_W / 2, hh = CAR_H / 2;
+
+      // Drop Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(2, 6, hw + 2, hh - 2, 0, 0, 6.28);
+      ctx.fill();
+
+      // Nitro Flame
+      if (duelRival.nit) {
+        const ng = ctx.createRadialGradient(0, hh, 6, 0, hh + 20, 44);
+        ng.addColorStop(0, 'rgba(0, 212, 255, 0.85)');
+        ng.addColorStop(1, 'transparent');
+        ctx.fillStyle = ng;
+        ctx.fillRect(-25, hh - 10, 50, 45);
+      }
+
+      // Chassis Body (Cyber Electric Cyan / Neon theme)
+      ctx.fillStyle = '#00D4FF';
+      rrect(ctx, -hw, -hh, CAR_W, CAR_H, 8);
+      ctx.fill();
+
+      // Side Ribs
+      ctx.fillStyle = '#005EA4';
+      ctx.fillRect(-hw, -hh + 8, 4, CAR_H - 16);
+      ctx.fillRect(hw - 4, -hh + 8, 4, CAR_H - 16);
+
+      // Windshield & Rear Window
+      ctx.fillStyle = '#0c1a24';
+      rrect(ctx, -hw + 6, -hh + 12, CAR_W - 12, 18, 4);
+      ctx.fill();
+      rrect(ctx, -hw + 8, hh - 22, CAR_W - 16, 12, 3);
+      ctx.fill();
+
+      // Front Headlights
+      ctx.fillStyle = C.ln;
+      ctx.fillRect(-hw + 4, -hh + 1, 7, 4);
+      ctx.fillRect(hw - 11, -hh + 1, 7, 4);
+
+      // Rear Brake Lights
+      ctx.fillStyle = C.error;
+      ctx.fillRect(-hw + 4, hh - 5, 7, 4);
+      ctx.fillRect(hw - 11, hh - 5, 7, 4);
+
+      // Center Emblem
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px "Space Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚡', 0, 3);
+
+      // Shield Aura
+      if (duelRival.shd) {
+        const sr = Math.max(hw, hh) + 10;
+        ctx.beginPath(); ctx.ellipse(0, 0, sr * 0.85, sr, 0, 0, 6.28);
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.7)';
+        ctx.lineWidth = 3; ctx.stroke();
+      }
+
+      // Nickname Tag
+      ctx.fillStyle = 'rgba(27, 28, 26, 0.9)';
+      ctx.strokeStyle = '#00D4FF';
+      ctx.lineWidth = 1;
+      rrect(ctx, -42, -hh - 24, 84, 18, 9);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#00D4FF';
+      ctx.font = 'bold 10px "Space Mono", monospace';
+      ctx.fillText(duelRival.nick, 0, -hh - 14);
+
+      ctx.restore();
     }
 
     function drawObs(ctx, o) {
@@ -2564,6 +3020,8 @@
     const panelShop = document.getElementById('panelShop');
     const panelVitrine = document.getElementById('panelVitrine');
     const panelTracks = document.getElementById('panelTracks');
+    const panelDuel = document.getElementById('panelDuel');
+    const panelDuelResult = document.getElementById('panelDuelResult');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
@@ -2578,7 +3036,7 @@
 
     function syncUI() {
       // Hide all panels
-      [panelMenu, panelPause, panelCrash, panelShop, panelVitrine, panelTracks].forEach(p => {
+      [panelMenu, panelPause, panelCrash, panelShop, panelVitrine, panelTracks, panelDuel, panelDuelResult].forEach(p => {
         if (p) p.classList.add('hidden');
       });
 
@@ -2627,6 +3085,14 @@
       } else if (state === 'tracks') {
         panelTracks.classList.remove('hidden');
         renderTracksList();
+      } else if (state === 'duel') {
+        panelDuel.classList.remove('hidden');
+        document.getElementById('duelNicknameInput').value = duelNick;
+        const curW = getActiveWorld();
+        document.getElementById('duelSelectedTrackTag').textContent = curW.emoji + ' ' + curW.name;
+      } else if (state === 'duel_result') {
+        panelDuelResult.classList.remove('hidden');
+        renderDuelResultUI();
       }
       updateTrackUI();
       updateAudioUI();
@@ -2921,10 +3387,33 @@
         document.getElementById('nitroTimer').textContent = `×2 ${Math.ceil(car.nitT / 60)}S`;
         document.getElementById('nitroBar').style.width = `${(car.nitT / car.maxNitT) * 100}%`;
       } else { bNit.classList.add('hidden'); }
+
+      // Duel Live HUD Bar
+      const duelHudBar = document.getElementById('duelHudBar');
+      if (isDuelMode && duelHudBar) {
+        duelHudBar.classList.remove('hidden');
+        document.getElementById('duelHudMyName').textContent = duelNick;
+        document.getElementById('duelHudMyDist').textContent = `${Math.floor(dist)}m`;
+        document.getElementById('duelHudRivalName').textContent = duelRival.nick;
+        document.getElementById('duelHudRivalDist').textContent = `${Math.floor(duelRival.dist)}m`;
+        const gap = Math.round(dist - duelRival.dist);
+        const gapPill = document.getElementById('duelHudGapPill');
+        const gapText = document.getElementById('duelHudGap');
+        if (gap >= 0) {
+          gapText.textContent = `▲ +${gap} M`;
+          gapPill.className = 'px-2 py-0.5 rounded-full bg-secondary/30 text-secondary font-mono text-[11px] font-bold tabular-nums';
+        } else {
+          gapText.textContent = `▼ ${gap} M`;
+          gapPill.className = 'px-2 py-0.5 rounded-full bg-error/30 text-error font-mono text-[11px] font-bold tabular-nums';
+        }
+      } else if (duelHudBar) {
+        duelHudBar.classList.add('hidden');
+      }
     }
 
     /* --- Flow Control & Navigation --- */
     function startPlaying() {
+      isDuelMode = false;
       initGame();
       state = 'playing';
       sfxStart();
@@ -2936,20 +3425,509 @@
       syncUI();
     }
     function openMenu() {
+      isDuelMode = false;
       state = 'menu';
       syncUI();
     }
     function openShop() {
+      isDuelMode = false;
       state = 'shop';
       syncUI();
     }
     function openVitrine() {
+      isDuelMode = false;
       state = 'vitrine';
       syncUI();
     }
     function openTracks() {
+      isDuelMode = false;
       state = 'tracks';
       syncUI();
+    }
+    function openDuel() {
+      state = 'duel';
+      syncUI();
+    }
+
+    /* --- Mode Duel 1v1 Networking & Controller --- */
+    const PEER_PREFIX = 'sr-duel-v1-';
+
+    function initDuelChannel(code) {
+      if (duelBc) { try { duelBc.close(); } catch(e){} duelBc = null; }
+      if (window.BroadcastChannel) {
+        try {
+          duelBc = new BroadcastChannel('satoshi_race_duel_' + code);
+          duelBc.onmessage = (e) => {
+            handleIncomingDuelMsg(e.data);
+          };
+        } catch(e) {}
+      }
+    }
+
+    function broadcastDuelMsg(msg) {
+      if (duelBc) {
+        try { duelBc.postMessage(msg); } catch(e){}
+      }
+      if (duelConn && duelConn.open) {
+        try { duelConn.send(msg); } catch(e){}
+      }
+    }
+
+    function createDuelRoom() {
+      const numCode = Math.floor(1000 + Math.random() * 9000).toString();
+      duelCode = numCode;
+      duelRole = 'host';
+      initDuelChannel(duelCode);
+
+      document.getElementById('duelGeneratedCode').textContent = `SAT-${duelCode}`;
+      document.getElementById('duelLobbyBox').classList.remove('hidden');
+      document.getElementById('duelCreateActionBox').classList.add('hidden');
+      document.getElementById('duelHostStatusTitle').textContent = "En attente d'un adversaire...";
+      document.getElementById('duelHostStatusSub').textContent = "Partage-lui le code ci-dessus";
+      document.getElementById('duelWaitingSpinner').classList.remove('hidden');
+      document.getElementById('duelRivalBadge').classList.add('hidden');
+      document.getElementById('btnHostStartDuel').classList.add('hidden');
+
+      if (typeof Peer !== 'undefined') {
+        try {
+          if (duelPeer) { duelPeer.destroy(); }
+          duelPeer = new Peer(PEER_PREFIX + duelCode, { debug: 0 });
+          duelPeer.on('open', (id) => {
+            console.log('Peer Host prêt:', id);
+          });
+          duelPeer.on('connection', (conn) => {
+            duelConn = conn;
+            setupPeerConnectionEvents(conn);
+          });
+          duelPeer.on('error', (err) => {
+            console.warn('Peer host note:', err);
+          });
+        } catch(e) {
+          console.warn('Peer host exception:', e);
+        }
+      }
+    }
+
+    function joinDuelRoom(inputCode) {
+      const cleanCode = (inputCode || '').trim().toUpperCase().replace('SAT-', '').replace(/[^0-9A-Z]/g, '');
+      if (!cleanCode || cleanCode.length < 3) {
+        showToast('Code de salon invalide ! (ex: 7429)');
+        return;
+      }
+      duelCode = cleanCode;
+      duelRole = 'guest';
+      initDuelChannel(duelCode);
+
+      const statusBox = document.getElementById('duelJoinStatusBox');
+      const statusText = document.getElementById('duelJoinStatusText');
+      const statusIcon = document.getElementById('duelJoinStatusIcon');
+      statusBox.classList.remove('hidden');
+      statusIcon.className = 'material-symbols-outlined text-sm animate-spin text-primary';
+      statusIcon.textContent = 'sync';
+      statusText.textContent = `Connexion au salon SAT-${duelCode}...`;
+
+      setTimeout(() => {
+        broadcastDuelMsg({ type: 'guest_join', nick: duelNick, skinId: activeSkinId });
+      }, 200);
+
+      if (typeof Peer !== 'undefined') {
+        try {
+          if (duelPeer) { duelPeer.destroy(); }
+          duelPeer = new Peer({ debug: 0 });
+          duelPeer.on('open', () => {
+            const conn = duelPeer.connect(PEER_PREFIX + duelCode);
+            duelConn = conn;
+            setupPeerConnectionEvents(conn);
+          });
+          duelPeer.on('error', (err) => {
+            console.warn('Peer guest error:', err);
+            statusIcon.className = 'material-symbols-outlined text-sm text-error';
+            statusIcon.textContent = 'error';
+            statusText.textContent = "Salon introuvable. Vérifiez le code.";
+          });
+        } catch(e) {
+          console.warn('Peer guest exception:', e);
+        }
+      }
+    }
+
+    function setupPeerConnectionEvents(conn) {
+      conn.on('open', () => {
+        if (duelRole === 'guest') {
+          conn.send({ type: 'guest_join', nick: duelNick, skinId: activeSkinId });
+        }
+      });
+      conn.on('data', (data) => {
+        handleIncomingDuelMsg(data);
+      });
+      conn.on('close', () => {
+        showToast('Connexion duel fermée');
+      });
+    }
+
+    function handleIncomingDuelMsg(data) {
+      if (!data || !data.type) return;
+
+      if (data.type === 'guest_join') {
+        if (duelRole === 'host') {
+          duelRival.connected = true;
+          duelRival.nick = data.nick || 'Adversaire';
+          duelRival.skinId = data.skinId || 'classic';
+
+          document.getElementById('duelHostStatusTitle').textContent = `⚡ ${duelRival.nick} a rejoint le salon !`;
+          document.getElementById('duelHostStatusSub').textContent = "Tout est prêt ! Clique pour démarrer.";
+          document.getElementById('duelWaitingSpinner').classList.add('hidden');
+          document.getElementById('duelRivalBadge').classList.remove('hidden');
+          document.getElementById('btnHostStartDuel').classList.remove('hidden');
+
+          const hostSeed = Math.floor(Math.random() * 1000000) + 1;
+          broadcastDuelMsg({
+            type: 'host_welcome',
+            nick: duelNick,
+            skinId: activeSkinId,
+            worldId: activeWorldId,
+            seed: hostSeed
+          });
+        }
+      } else if (data.type === 'host_welcome') {
+        if (duelRole === 'guest') {
+          duelRival.connected = true;
+          duelRival.nick = data.nick || 'Hôte';
+          duelRival.skinId = data.skinId || 'classic';
+          if (data.worldId) activeWorldId = data.worldId;
+          duelSeed = data.seed || 12345;
+          initDuelRng(duelSeed);
+
+          const statusBox = document.getElementById('duelJoinStatusBox');
+          const statusText = document.getElementById('duelJoinStatusText');
+          const statusIcon = document.getElementById('duelJoinStatusIcon');
+          statusBox.classList.remove('hidden');
+          statusIcon.className = 'material-symbols-outlined text-sm text-secondary';
+          statusIcon.textContent = 'check_circle';
+          statusText.textContent = `Connecté à ${duelRival.nick} ! En attente du départ...`;
+        }
+      } else if (data.type === 'start_countdown') {
+        if (data.seed) {
+          duelSeed = data.seed;
+          initDuelRng(duelSeed);
+        }
+        if (data.worldId) activeWorldId = data.worldId;
+        runDuelCountdown();
+      } else if (data.type === 'pos') {
+        duelRival.dist = data.dist || 0;
+        duelRival.score = data.score || 0;
+        duelRival.sats = data.sats || 0;
+        duelRival.speed = data.speed || 1;
+        duelRival.lane = data.lane !== undefined ? data.lane : 1;
+        duelRival.targetX = data.x || laneX(duelRival.lane);
+        duelRival.nit = !!data.nit;
+        duelRival.shd = !!data.shd;
+        duelRival.mag = !!data.mag;
+      } else if (data.type === 'crashed') {
+        duelRival.crashed = true;
+        duelRival.dist = data.finalDist || duelRival.dist;
+        duelRival.score = data.finalScore || duelRival.score;
+        handleDuelCrash(true);
+      } else if (data.type === 'rematch_req') {
+        showToast(`${duelRival.nick} demande une revanche !`);
+        if (duelRole === 'host') {
+          document.getElementById('btnHostStartDuel').classList.remove('hidden');
+        } else {
+          showToast("En attente que l'hôte lance la revanche...");
+        }
+      }
+    }
+
+    function runDuelCountdown() {
+      state = 'playing';
+      isDuelMode = true;
+      duelWinnerDeclared = false;
+      duelIsLocked = true;
+      initGame();
+      initDuelRng(duelSeed);
+      sfxStart();
+      startMusic();
+      syncUI();
+
+      const overlay = document.getElementById('duelCountdownOverlay');
+      const numEl = document.getElementById('duelCountdownNumber');
+      const subEl = document.getElementById('duelCountdownSub');
+      overlay.classList.remove('hidden');
+
+      let count = 3;
+      numEl.textContent = count;
+      numEl.className = 'font-display text-8xl font-black text-bitcoin-gold drop-shadow-[0_10px_30px_rgba(247,147,26,0.9)] scale-125 transition-transform duration-200';
+      subEl.textContent = "Préparez-vous !";
+      sfxDuelBeep(false);
+
+      if (duelCountdownTimer) clearInterval(duelCountdownTimer);
+      duelCountdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+          numEl.className = 'font-display text-8xl font-black ' +
+            (count === 2 ? 'text-nitro-orange' : 'text-bitcoin-gold') +
+            ' drop-shadow-[0_10px_30px_rgba(247,147,26,0.9)] scale-125 transition-transform duration-200';
+          sfxDuelBeep(false);
+        } else if (count === 0) {
+          numEl.textContent = "GO !";
+          numEl.className = 'font-display text-8xl font-black text-secondary drop-shadow-[0_10px_30px_rgba(47,106,57,0.9)] scale-150 transition-transform duration-200';
+          subEl.textContent = "FONCEZ !";
+          sfxDuelBeep(true);
+          duelIsLocked = false;
+        } else {
+          clearInterval(duelCountdownTimer);
+          duelCountdownTimer = null;
+          overlay.classList.add('hidden');
+        }
+      }, 900);
+
+      if (duelBroadcastTimer) clearInterval(duelBroadcastTimer);
+      duelBroadcastTimer = setInterval(() => {
+        if (state === 'playing' && isDuelMode && !duelWinnerDeclared) {
+          broadcastDuelMsg({
+            type: 'pos',
+            x: car.x,
+            y: car.y,
+            lane: car.lane,
+            dist: dist,
+            score: score,
+            sats: totalSats,
+            speed: speed,
+            nit: car.nit,
+            shd: car.shield,
+            mag: car.mag
+          });
+        }
+      }, 50);
+    }
+
+    function handleDuelCrash(iWon) {
+      if (duelWinnerDeclared) return;
+      duelWinnerDeclared = true;
+      if (duelBroadcastTimer) { clearInterval(duelBroadcastTimer); duelBroadcastTimer = null; }
+
+      const finalScore = Math.floor(score);
+      walletSats += totalSats;
+
+      duelResultData = {
+        won: iWon,
+        myDist: Math.floor(dist),
+        myScore: finalScore,
+        mySats: totalSats,
+        rivalDist: Math.floor(duelRival.dist),
+        rivalScore: Math.floor(duelRival.score),
+        rivalNick: duelRival.nick || 'Rival'
+      };
+
+      if (iWon) {
+        walletSats += 100;
+        saveVal('sr-wallet-sats', walletSats);
+        sfxDuelWin();
+        emitP(V_W / 2, V_H / 2, 60, C.gold, 'spark', 2.8);
+      } else {
+        saveVal('sr-wallet-sats', walletSats);
+        sfxHit();
+      }
+
+      setTimeout(() => {
+        state = 'duel_result';
+        syncUI();
+      }, 800);
+    }
+
+    function renderDuelResultUI() {
+      const heroCard = document.getElementById('duelResultHeroCard');
+      const iconCircle = document.getElementById('duelResultIconCircle');
+      const titleEl = document.getElementById('duelResultTitle');
+      const subEl = document.getElementById('duelResultSubtitle');
+      const rewardPill = document.getElementById('duelResultRewardPill');
+
+      if (duelResultData.won) {
+        heroCard.className = 'w-full rounded-md p-gutter-lg shadow-lg flex flex-col items-center text-center gap-gutter-sm border-2 border-secondary bg-gradient-to-b from-secondary-container/40 to-surface-container-lowest';
+        iconCircle.textContent = '🏆';
+        iconCircle.className = 'w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-inner bg-secondary/20 text-secondary border border-secondary/40 animate-bounce';
+        titleEl.textContent = 'Victoire Épique !';
+        titleEl.className = 'font-headline text-2xl font-black text-secondary uppercase tracking-tight';
+        subEl.textContent = `Tu as pulvérisé ${duelResultData.rivalNick} !`;
+        rewardPill.classList.remove('hidden');
+      } else {
+        heroCard.className = 'w-full rounded-md p-gutter-lg shadow-lg flex flex-col items-center text-center gap-gutter-sm border-2 border-error/50 bg-gradient-to-b from-error-container/40 to-surface-container-lowest';
+        iconCircle.textContent = '💥';
+        iconCircle.className = 'w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-inner bg-error/20 text-error border border-error/40';
+        titleEl.textContent = 'Défaite au Duel !';
+        titleEl.className = 'font-headline text-2xl font-black text-error uppercase tracking-tight';
+        subEl.textContent = `${duelResultData.rivalNick} a survécu plus longtemps sur la piste !`;
+        rewardPill.classList.add('hidden');
+      }
+
+      document.getElementById('duelStatMyName').textContent = duelNick;
+      document.getElementById('duelStatMyDist').textContent = `${duelResultData.myDist} m`;
+      document.getElementById('duelStatMyScore').textContent = `₿ ${duelResultData.myScore.toLocaleString('fr-FR')}`;
+      document.getElementById('duelStatMyStatus').textContent = duelResultData.won ? 'GAGNANT 👑' : 'CRASHÉ 💥';
+      document.getElementById('duelStatMyStatus').className = duelResultData.won ?
+        'text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary/20 text-secondary inline-block mx-auto mt-1' :
+        'text-[10px] font-bold px-2 py-0.5 rounded-full bg-error/20 text-error inline-block mx-auto mt-1';
+
+      document.getElementById('duelStatRivalName').textContent = duelResultData.rivalNick;
+      document.getElementById('duelStatRivalDist').textContent = `${duelResultData.rivalDist} m`;
+      document.getElementById('duelStatRivalScore').textContent = `₿ ${duelResultData.rivalScore.toLocaleString('fr-FR')}`;
+      document.getElementById('duelStatRivalStatus').textContent = duelResultData.won ? 'CRASHÉ 💥' : 'GAGNANT 👑';
+      document.getElementById('duelStatRivalStatus').className = duelResultData.won ?
+        'text-[10px] font-bold px-2 py-0.5 rounded-full bg-error/20 text-error inline-block mx-auto mt-1' :
+        'text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary/20 text-secondary inline-block mx-auto mt-1';
+    }
+
+    // Attach Event Listeners to Buttons
+    document.getElementById('btnStart').onclick = startPlaying;
+    const btnOpenDuel = document.getElementById('btnOpenDuel');
+    if (btnOpenDuel) btnOpenDuel.onclick = openDuel;
+    const btnCrashDuel = document.getElementById('btnCrashDuel');
+    if (btnCrashDuel) btnCrashDuel.onclick = openDuel;
+    const btnBackDuel = document.getElementById('btnBackDuel');
+    if (btnBackDuel) btnBackDuel.onclick = openMenu;
+
+    // Pilot Nickname Save
+    const inputNick = document.getElementById('duelNicknameInput');
+    const btnSaveNick = document.getElementById('btnSaveNickname');
+    if (btnSaveNick && inputNick) {
+      btnSaveNick.onclick = () => {
+        const val = inputNick.value.trim();
+        if (val) {
+          duelNick = val;
+          saveVal('sr-duel-nick', duelNick);
+          showToast(`Pseudo "${duelNick}" enregistré !`);
+        }
+      };
+    }
+
+    // Duel Tabs (Create / Join)
+    const tabDuelCreate = document.getElementById('tabDuelCreate');
+    const tabDuelJoin = document.getElementById('tabDuelJoin');
+    const secDuelCreate = document.getElementById('secDuelCreate');
+    const secDuelJoin = document.getElementById('secDuelJoin');
+
+    if (tabDuelCreate && tabDuelJoin) {
+      tabDuelCreate.onclick = () => {
+        tabDuelCreate.className = 'flex-1 py-2 px-3 rounded-full font-label text-label-sm font-bold transition-all bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1.5 cursor-pointer';
+        tabDuelJoin.className = 'flex-1 py-2 px-3 rounded-full font-label text-label-sm font-bold transition-all text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 cursor-pointer';
+        secDuelCreate.classList.remove('hidden');
+        secDuelJoin.classList.add('hidden');
+      };
+      tabDuelJoin.onclick = () => {
+        tabDuelJoin.className = 'flex-1 py-2 px-3 rounded-full font-label text-label-sm font-bold transition-all bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1.5 cursor-pointer';
+        tabDuelCreate.className = 'flex-1 py-2 px-3 rounded-full font-label text-label-sm font-bold transition-all text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 cursor-pointer';
+        secDuelJoin.classList.remove('hidden');
+        secDuelCreate.classList.add('hidden');
+      };
+    }
+
+    // Generate Code Button
+    const btnGenDuel = document.getElementById('btnGenerateDuelCode');
+    if (btnGenDuel) btnGenDuel.onclick = createDuelRoom;
+
+    // Copy Code Button
+    const btnCopyDuel = document.getElementById('btnCopyDuelCode');
+    if (btnCopyDuel) {
+      btnCopyDuel.onclick = () => {
+        const fullCode = `SAT-${duelCode}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(fullCode).then(() => {
+            showToast(`Code ${fullCode} copié !`);
+            document.getElementById('copyCodeText').textContent = "Copié ! ✓";
+            setTimeout(() => { document.getElementById('copyCodeText').textContent = "Copier le code"; }, 2000);
+          }).catch(() => {
+            showToast(`Code : ${fullCode}`);
+          });
+        } else {
+          showToast(`Code : ${fullCode}`);
+        }
+      };
+    }
+
+    // Share Link Button
+    const btnShareDuel = document.getElementById('btnShareDuelLink');
+    if (btnShareDuel) {
+      btnShareDuel.onclick = () => {
+        const fullCode = `SAT-${duelCode}`;
+        const url = window.location.origin + window.location.pathname + `?duel=${fullCode}`;
+        if (navigator.share) {
+          navigator.share({
+            title: 'Satoshi Race - Duel 1v1',
+            text: `Rejoins-moi pour un duel sur Satoshi Race ! Mon code de salon est : ${fullCode}`,
+            url: url
+          }).catch(() => {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(() => {
+            showToast('Lien de duel copié dans le presse-papier !');
+          });
+        } else {
+          showToast(`Lien : ${url}`);
+        }
+      };
+    }
+
+    // Host Start Duel Button
+    const btnHostStart = document.getElementById('btnHostStartDuel');
+    if (btnHostStart) {
+      btnHostStart.onclick = () => {
+        const startSeed = Math.floor(Math.random() * 1000000) + 1;
+        duelSeed = startSeed;
+        broadcastDuelMsg({
+          type: 'start_countdown',
+          seed: startSeed,
+          worldId: activeWorldId
+        });
+        runDuelCountdown();
+      };
+    }
+
+    // Join Submit Button
+    const btnSubmitJoin = document.getElementById('btnSubmitJoinDuel');
+    const inputJoinCode = document.getElementById('duelJoinCodeInput');
+    if (btnSubmitJoin && inputJoinCode) {
+      btnSubmitJoin.onclick = () => {
+        joinDuelRoom(inputJoinCode.value);
+      };
+      inputJoinCode.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          joinDuelRoom(inputJoinCode.value);
+        }
+      });
+    }
+
+    // Duel Result Rematch & Back to Menu
+    const btnRematch = document.getElementById('btnDuelRematch');
+    if (btnRematch) {
+      btnRematch.onclick = () => {
+        if (duelRole === 'host') {
+          const newSeed = Math.floor(Math.random() * 1000000) + 1;
+          duelSeed = newSeed;
+          broadcastDuelMsg({
+            type: 'start_countdown',
+            seed: newSeed,
+            worldId: activeWorldId
+          });
+          runDuelCountdown();
+        } else {
+          showToast('Demande de revanche envoyée à ton adversaire...');
+          broadcastDuelMsg({ type: 'rematch_req', nick: duelNick });
+        }
+      };
+    }
+
+    const btnDuelBackMenu = document.getElementById('btnDuelBackMenu');
+    if (btnDuelBackMenu) btnDuelBackMenu.onclick = openMenu;
+
+    // Check URL query parameters for ?duel=CODE
+    const urlParams = new URLSearchParams(window.location.search);
+    const duelParam = urlParams.get('duel');
+    if (duelParam) {
+      setTimeout(() => {
+        openDuel();
+        if (tabDuelJoin) tabDuelJoin.click();
+        if (inputJoinCode) inputJoinCode.value = duelParam.toUpperCase();
+      }, 350);
     }
 
     // Attach Event Listeners to Buttons
@@ -3045,8 +4023,12 @@
 
     /* --- Keyboard Controls --- */
     document.addEventListener('keydown', function(e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (state === 'menu') {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startPlaying(); }
+        return;
+      }
+      if (state === 'duel' || state === 'duel_result') {
         return;
       }
       if (state === 'gameover') {
@@ -3079,6 +4061,7 @@
       if (!touchS) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - touchS.x, dy = t.clientY - touchS.y, dt = Date.now() - touchS.t;
+      if (state === 'duel' || state === 'duel_result') { touchS = null; return; }
       if (state === 'menu') { startPlaying(); touchS = null; return; }
       if (state === 'gameover') { startPlaying(); touchS = null; return; }
       if (state === 'paused') { resumePlaying(); touchS = null; return; }
