@@ -1024,13 +1024,15 @@
       return actx;
     }
     function tone(f, dur, type, vol, det) {
-      const c = aCtx(); if (!c) return;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = type || 'square'; o.frequency.value = f; o.detune.value = det || 0;
-      g.gain.setValueAtTime(vol || 0.05, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-      o.connect(g); g.connect(c.destination);
-      o.start(c.currentTime); o.stop(c.currentTime + dur);
+      try {
+        const c = aCtx(); if (!c) return;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'square'; o.frequency.value = f; o.detune.value = det || 0;
+        g.gain.setValueAtTime(vol || 0.05, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(c.currentTime); o.stop(c.currentTime + dur);
+      } catch (e) {}
     }
     function sfxCollect(c) {
       const f = 620 + Math.min(c, 18) * 45;
@@ -2474,7 +2476,7 @@
       } else {
         /* Pothole */
         ctx.fillStyle = '#1B1C1A';
-        ctx.beginPath(); ctx.ellipse(0, 0, hw, hh, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#897265'; ctx.lineWidth = 2; ctx.stroke();
       }
       ctx.restore();
@@ -3108,38 +3110,42 @@
       const elapsed = ts - lastT; lastT = ts;
       const dt = Math.min(elapsed / 16.667, 3);
 
-      update(dt);
+      try {
+        update(dt);
 
-      if (state !== 'playing') {
-        frame++;
-        roadOff = (roadOff + 1.2) % 40;
-        stripeOff = (stripeOff + 1.2) % 60;
-        if (state === 'gameover') {
-          for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= 1;
-            if (p.type === 'spark' || p.type === 'explosion') p.vy += 0.08;
-            if (p.life <= 0) particles.splice(i, 1);
+        if (state !== 'playing') {
+          frame++;
+          roadOff = (roadOff + 1.2) % 40;
+          stripeOff = (stripeOff + 1.2) % 60;
+          if (state === 'gameover') {
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= 1;
+              if (p.type === 'spark' || p.type === 'explosion') p.vy += 0.08;
+              if (p.life <= 0) particles.splice(i, 1);
+            }
+            if (shake.i > 0.1) {
+              shake.x = (Math.random() - 0.5) * shake.i * 2;
+              shake.y = (Math.random() - 0.5) * shake.i * 2;
+              shake.i *= 0.88;
+            } else { shake.x = shake.y = shake.i = 0; }
+            if (flash.a > 0.01) flash.a *= 0.92;
           }
-          if (shake.i > 0.1) {
-            shake.x = (Math.random() - 0.5) * shake.i * 2;
-            shake.y = (Math.random() - 0.5) * shake.i * 2;
-            shake.i *= 0.88;
-          } else { shake.x = shake.y = shake.i = 0; }
-          if (flash.a > 0.01) flash.a *= 0.92;
         }
-      }
 
-      /* Auto-resize Canvas with high-DPI crispness */
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = canvas.getBoundingClientRect();
-      const cw = Math.floor(r.width * dpr), ch = Math.floor(r.height * dpr);
-      if (canvas.width !== cw || canvas.height !== ch) {
-        canvas.width = cw; canvas.height = ch;
+        /* Auto-resize Canvas with high-DPI crispness */
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = canvas.getBoundingClientRect();
+        const cw = Math.floor(r.width * dpr), ch = Math.floor(r.height * dpr);
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw; canvas.height = ch;
+        }
+        ctx.clearRect(0, 0, cw, ch);
+        render(ctx);
+      } catch (err) {
+        console.error("Game loop error:", err);
+      } finally {
+        requestAnimationFrame(tick);
       }
-      ctx.clearRect(0, 0, cw, ch);
-      render(ctx);
-
-      requestAnimationFrame(tick);
     }
 
     // Initialize UI and start animation loop
