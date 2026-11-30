@@ -225,16 +225,16 @@
       </header>
 
       <!-- Bottom Touch Controls (Mobile Friendly) -->
-      <footer class="pointer-events-auto pb-gutter-sm flex flex-col gap-gutter-sm">
+      <footer class="pointer-events-auto pb-gutter-sm flex flex-col gap-gutter-sm select-none z-30">
         <div class="grid grid-cols-2 gap-gutter-md">
-          <button id="btnLeft" type="button" aria-label="Voie de gauche" class="min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-surface-container-low/90 backdrop-blur-sm text-on-surface font-label text-label-lg shadow-md transition-all duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
-            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-            <span>Gauche</span>
+          <button id="btnLeft" type="button" aria-label="Voie de gauche" class="min-h-14 touch-manipulation cursor-pointer inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-surface-container-low/95 backdrop-blur-sm text-on-surface font-label text-label-lg shadow-lg transition-all duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/40 select-none">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">chevron_left</span>
+            <span class="font-bold">Gauche</span>
           </button>
 
-          <button id="btnRight" type="button" aria-label="Voie de droite" class="min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-surface-container-low/90 backdrop-blur-sm text-on-surface font-label text-label-lg shadow-md transition-all duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/30">
-            <span>Droite</span>
-            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+          <button id="btnRight" type="button" aria-label="Voie de droite" class="min-h-14 touch-manipulation cursor-pointer inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-surface-container-low/95 backdrop-blur-sm text-on-surface font-label text-label-lg shadow-lg transition-all duration-state-change ease-state-change hover:bg-surface-container-high active:scale-95 border border-outline-variant/40 select-none">
+            <span class="font-bold">Droite</span>
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">chevron_right</span>
           </button>
         </div>
       </footer>
@@ -1366,6 +1366,7 @@
     }
 
     /* --- UI Synchronization & Screen Transitions --- */
+    const uiEl = document.getElementById('ui');
     const hudEl = document.getElementById('hud');
     const bgScrimEl = document.getElementById('bgScrim');
     const panelMenu = document.getElementById('panelMenu');
@@ -1392,9 +1393,17 @@
       if (state === 'playing') {
         hudEl.classList.remove('hidden');
         bgScrimEl.classList.add('hidden');
+        if (uiEl) {
+          uiEl.classList.add('hidden');
+          uiEl.classList.add('pointer-events-none');
+        }
       } else {
         hudEl.classList.add('hidden');
         bgScrimEl.classList.remove('hidden');
+        if (uiEl) {
+          uiEl.classList.remove('hidden');
+          uiEl.classList.remove('pointer-events-none');
+        }
       }
 
       if (state === 'menu') {
@@ -1668,11 +1677,27 @@
     document.getElementById('btnAudioMenu').onclick = toggleMusic;
     document.getElementById('btnAudioHud').onclick = toggleMusic;
 
-    // Mobile Steer Buttons
+    // Mobile Steer Buttons (Pointer, Touch, Click with Debounce)
+    let lastSteerT = 0;
+    function steer(dir, e) {
+      if (e) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+      }
+      const now = Date.now();
+      if (now - lastSteerT < 60) return;
+      lastSteerT = now;
+      moveLane(dir);
+    }
+
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); moveLane(-1); });
-    btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); moveLane(1); });
+    if (btnLeft && btnRight) {
+      ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+        btnLeft.addEventListener(evt, (e) => steer(-1, e), { passive: false });
+        btnRight.addEventListener(evt, (e) => steer(1, e), { passive: false });
+      });
+    }
 
     // Shop Category Tabs
     const tabChassis = document.getElementById('tabChassis');
