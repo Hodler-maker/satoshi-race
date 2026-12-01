@@ -1429,12 +1429,15 @@
       }
     }
     function musicScheduler() {
-      const c = aCtx(); if (!c) return;
-      while (musicNextT < c.currentTime + 0.1) {
-        scheduleMusicStep(musicStep, musicBar, musicNextT);
-        musicNextT += SEC_STEP; musicStep++;
-        if (musicStep >= 16) { musicStep = 0; musicBar++; }
-      }
+      try {
+        const c = aCtx(); if (!c) return;
+        if (c.currentTime - musicNextT > 0.5) musicNextT = c.currentTime;
+        while (musicNextT < c.currentTime + 0.1) {
+          scheduleMusicStep(musicStep, musicBar, musicNextT);
+          musicNextT += SEC_STEP; musicStep++;
+          if (musicStep >= 16) { musicStep = 0; musicBar++; }
+        }
+      } catch (e) {}
       musicTimerID = setTimeout(musicScheduler, 25);
     }
     function startMusic() {
@@ -2130,7 +2133,7 @@
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.moveTo(rx, ry - 14); ctx.lineTo(rx + 4);
+          ctx.moveTo(rx, ry - 14); ctx.lineTo(rx, ry + 4);
           ctx.moveTo(rx - 9, ry - 5); ctx.lineTo(rx + 9, ry - 5);
           ctx.stroke();
         }
@@ -2625,87 +2628,89 @@
 
     function render(ctx) {
       ctx.save();
-      const cw = ctx.canvas.width, ch = ctx.canvas.height;
-      ctx.scale(cw / V_W, ch / V_H);
-      ctx.translate(shake.x, shake.y);
+      try {
+        const cw = ctx.canvas.width, ch = ctx.canvas.height;
+        ctx.scale(cw / V_W, ch / V_H);
+        ctx.translate(shake.x, shake.y);
 
-      const curW = getActiveWorld();
+        const curW = getActiveWorld();
 
-      /* 1. Procedural World Landscape Shoulders */
-      drawWorldLandscape(ctx, curW, roadOff, frame);
+        /* 1. Procedural World Landscape Shoulders */
+        drawWorldLandscape(ctx, curW, roadOff, frame);
 
-      /* 2. World Asphalt Road Bed with Thematic Surface Scenery */
-      drawRoadBedAndDetails(ctx, curW, roadOff, frame);
+        /* 2. World Asphalt Road Bed with Thematic Surface Scenery */
+        drawRoadBedAndDetails(ctx, curW, roadOff, frame);
 
-      /* World Road Borders */
-      ctx.fillStyle = curW.colors.roadBorder;
-      ctx.fillRect(ROAD_L - 4, 0, 4, V_H);
-      ctx.fillRect(ROAD_R, 0, 4, V_H);
+        /* World Road Borders */
+        ctx.fillStyle = curW.colors.roadBorder;
+        ctx.fillRect(ROAD_L - 4, 0, 4, V_H);
+        ctx.fillRect(ROAD_R, 0, 4, V_H);
 
-      if (curW.colors.roadBorderGlow) {
-        ctx.fillStyle = curW.colors.roadBorderGlow;
-        ctx.fillRect(ROAD_L - 7, 0, 3, V_H);
-        ctx.fillRect(ROAD_R + 4, 0, 3, V_H);
-      }
-
-      /* Active Player Lane Highlight */
-      if (state === 'playing') {
-        ctx.fillStyle = curW.colors.laneActive;
-        ctx.fillRect(laneX(car.lane) - LANE_W / 2, 0, LANE_W, V_H);
-      }
-
-      /* Dashed Lane Dividers */
-      ctx.strokeStyle = curW.colors.laneStripe;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([24, 22]);
-      ctx.lineDashOffset = -stripeOff;
-      for (let i = 1; i < LANES; i++) {
-        const lx = ROAD_L + LANE_W * i;
-        ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, V_H); ctx.stroke();
-      }
-      ctx.setLineDash([]);
-
-      /* 3. Entities */
-      for (const c of coins) if (!c.collected) drawCoin(ctx, c);
-      for (const p of pups) if (!p.collected) drawPU(ctx, p);
-      for (const o of obs) drawObs(ctx, o);
-      for (const p of particles) if (p.type === 'tire') drawPart(ctx, p);
-      if (isDuelMode) drawRivalCar(ctx);
-      if (state !== 'menu' && state !== 'shop' && state !== 'vitrine' && state !== 'tracks' && state !== 'duel' && state !== 'duel_result') drawCar(ctx);
-      for (const p of particles) if (p.type !== 'tire') drawPart(ctx, p);
-
-      /* 4. Ambient Weather Particles per World */
-      if (ambientParticles) {
-        for (const ap of ambientParticles) {
-          const a = Math.min(1, ap.life / 35);
-          ctx.globalAlpha = a;
-          ctx.fillStyle = ap.col;
-          if (ap.type === 'matrix') {
-            ctx.font = 'bold ' + Math.floor(ap.sz * 3.2) + 'px "Space Mono", monospace';
-            ctx.fillText(ap.txt, ap.x, ap.y);
-          } else if (ap.type === 'oasis') {
-            ctx.strokeStyle = ap.col; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.sz, 0, 6.28); ctx.stroke();
-          } else {
-            ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.sz, 0, 6.28); ctx.fill();
-          }
+        if (curW.colors.roadBorderGlow) {
+          ctx.fillStyle = curW.colors.roadBorderGlow;
+          ctx.fillRect(ROAD_L - 7, 0, 3, V_H);
+          ctx.fillRect(ROAD_R + 4, 0, 3, V_H);
         }
-        ctx.globalAlpha = 1;
-      }
 
-      /* Flash Screen Effect */
-      if (flash.a > 0.01) {
-        ctx.fillStyle = flash.c; ctx.globalAlpha = flash.a;
-        ctx.fillRect(-20, -20, V_W + 40, V_H + 40);
-        ctx.globalAlpha = 1;
-      }
+        /* Active Player Lane Highlight */
+        if (state === 'playing') {
+          ctx.fillStyle = curW.colors.laneActive;
+          ctx.fillRect(laneX(car.lane) - LANE_W / 2, 0, LANE_W, V_H);
+        }
 
-      /* Track Introduction Banner during race start */
-      if (state === 'playing' && trackBannerTimer > 0) {
-        drawTrackIntroBanner(ctx, curW, trackBannerTimer);
-      }
+        /* Dashed Lane Dividers */
+        ctx.strokeStyle = curW.colors.laneStripe;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([24, 22]);
+        ctx.lineDashOffset = -stripeOff;
+        for (let i = 1; i < LANES; i++) {
+          const lx = ROAD_L + LANE_W * i;
+          ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, V_H); ctx.stroke();
+        }
+        ctx.setLineDash([]);
 
-      ctx.restore();
+        /* 3. Entities */
+        for (const c of coins) if (!c.collected) drawCoin(ctx, c);
+        for (const p of pups) if (!p.collected) drawPU(ctx, p);
+        for (const o of obs) drawObs(ctx, o);
+        for (const p of particles) if (p.type === 'tire') drawPart(ctx, p);
+        if (isDuelMode) drawRivalCar(ctx);
+        if (state !== 'menu' && state !== 'shop' && state !== 'vitrine' && state !== 'tracks' && state !== 'duel' && state !== 'duel_result') drawCar(ctx);
+        for (const p of particles) if (p.type !== 'tire') drawPart(ctx, p);
+
+        /* 4. Ambient Weather Particles per World */
+        if (ambientParticles) {
+          for (const ap of ambientParticles) {
+            const a = Math.min(1, ap.life / 35);
+            ctx.globalAlpha = a;
+            ctx.fillStyle = ap.col;
+            if (ap.type === 'matrix') {
+              ctx.font = 'bold ' + Math.floor(ap.sz * 3.2) + 'px "Space Mono", monospace';
+              ctx.fillText(ap.txt, ap.x, ap.y);
+            } else if (ap.type === 'oasis') {
+              ctx.strokeStyle = ap.col; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.sz, 0, 6.28); ctx.stroke();
+            } else {
+              ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.sz, 0, 6.28); ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        /* Flash Screen Effect */
+        if (flash.a > 0.01) {
+          ctx.fillStyle = flash.c; ctx.globalAlpha = flash.a;
+          ctx.fillRect(-20, -20, V_W + 40, V_H + 40);
+          ctx.globalAlpha = 1;
+        }
+
+        /* Track Introduction Banner during race start */
+        if (state === 'playing' && trackBannerTimer > 0) {
+          drawTrackIntroBanner(ctx, curW, trackBannerTimer);
+        }
+      } finally {
+        ctx.restore();
+      }
     }
 
     function drawCar(ctx) {
@@ -4129,11 +4134,16 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const r = canvas.getBoundingClientRect();
         const cw = Math.floor(r.width * dpr), ch = Math.floor(r.height * dpr);
-        if (canvas.width !== cw || canvas.height !== ch) {
-          canvas.width = cw; canvas.height = ch;
+        if (cw > 0 && ch > 0) {
+          if (canvas.width !== cw || canvas.height !== ch) {
+            canvas.width = cw; canvas.height = ch;
+          }
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.setLineDash([]);
+          ctx.clearRect(0, 0, cw, ch);
+          render(ctx);
         }
-        ctx.clearRect(0, 0, cw, ch);
-        render(ctx);
       } catch (err) {
         console.error("Game loop error:", err);
       } finally {
