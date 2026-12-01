@@ -19,6 +19,16 @@
     }
   </script>
 
+  <!-- MQTT over WSS Relay (Cross-NAT / 4G-5G Fallback for 1v1 Live Duels) -->
+  <script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
+  <script>
+    if (typeof mqtt === 'undefined') {
+      var ms = document.createElement('script');
+      ms.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js';
+      document.head.appendChild(ms);
+    }
+  </script>
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -1471,11 +1481,20 @@
     let spawnT, coinT, puT, flash, totalSats, trackBannerTimer;
 
     /* --- Duel 1v1 State & Variables --- */
+    const duelClientId = 'sr_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
     let duelRole = null; // 'host' | 'guest'
     let duelCode = '';
     let duelPeer = null;
     let duelConn = null;
     let duelBc = null;
+    let duelMqtt = null;
+    let duelMqttConnected = false;
+    let duelPeerReady = false;
+    let duelSessionSeq = 0;
+    let duelJoinRetryTimer = null;
+    let duelJoinTimeoutTimer = null;
+    let duelLastPosSentAt = 0;
+    const duelSeenMsgIds = new Set();
     let duelNick = loadSaved('sr-duel-nick', 'Pilote Satoshi');
     let duelCountdownTimer = null;
     let duelBroadcastTimer = null;
@@ -3425,6 +3444,7 @@
 
     /* --- Flow Control & Navigation --- */
     function startPlaying() {
+      cleanupDuelConnections();
       isDuelMode = false;
       duelIsLocked = false;
       initGame();
@@ -3438,30 +3458,36 @@
       syncUI();
     }
     function openMenu() {
+      cleanupDuelConnections();
       isDuelMode = false;
       duelIsLocked = false;
       state = 'menu';
       syncUI();
     }
     function openShop() {
+      cleanupDuelConnections();
       isDuelMode = false;
       duelIsLocked = false;
       state = 'shop';
       syncUI();
     }
     function openVitrine() {
+      cleanupDuelConnections();
       isDuelMode = false;
       duelIsLocked = false;
       state = 'vitrine';
       syncUI();
     }
     function openTracks() {
+      cleanupDuelConnections();
       isDuelMode = false;
       duelIsLocked = false;
       state = 'tracks';
       syncUI();
     }
     function openDuel() {
+      cleanupDuelConnections();
+      isDuelMode = false;
       duelIsLocked = false;
       state = 'duel';
       syncUI();
@@ -3469,72 +3495,384 @@
 
     /* --- Mode Duel 1v1 Networking & Controller --- */
     const PEER_PREFIX = 'sr-duel-v1-';
+    const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt',
+      'wss://test.mosquitto.org:8081/mqtt'
+    ];
+    const PEER_ICE_SERVERS = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:openrelay.metered.ca:80' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      }
+    ];
+    let duelMsgSeq = 0;
 
-    function initDuelChannel(code) {
+    function resetDuelRival() {
+      duelRival.connected = false;
+      duelRival.nick = 'Rival';
+      duelRival.skinId = 'classic';
+      duelRival.x = laneX(1);
+      duelRival.y = CAR_Y;
+      duelRival.targetX = laneX(1);
+      duelRival.lane = 1;
+      duelRival.dist = 0;
+      duelRival.score = 0;
+      duelRival.sats = 0;
+      duelRival.speed = 1;
+      duelRival.nit = false;
+      duelRival.shd = false;
+      duelRival.mag = false;
+      duelRival.crashed = false;
+    }
+
+    function cleanupDuelConnections() {
+      duelSessionSeq++;
+      if (duelJoinRetryTimer) { clearInterval(duelJoinRetryTimer); duelJoinRetryTimer = null; }
+      if (duelJoinTimeoutTimer) { clearTimeout(duelJoinTimeoutTimer); duelJoinTimeoutTimer = null; }
+      if (duelBroadcastTimer) { clearInterval(duelBroadcastTimer); duelBroadcastTimer = null; }
+      if (duelCountdownTimer) { clearInterval(duelCountdownTimer); duelCountdownTimer = null; }
+      const cdOverlay = document.getElementById('duelCountdownOverlay');
+      if (cdOverlay) cdOverlay.classList.add('hidden');
+
+      if (duelBc) { try { duelBc.close(); } catch(e){} duelBc = null; }
+      if (duelConn) { try { duelConn.close(); } catch(e){} duelConn = null; }
+      if (duelPeer) { try { duelPeer.destroy(); } catch(e){} duelPeer = null; }
+      if (duelMqtt) { try { duelMqtt.end(true); } catch(e){} duelMqtt = null; }
+
+      duelMqttConnected = false;
+      duelPeerReady = false;
+      duelRole = null;
+      duelCode = '';
+      duelLastPosSentAt = 0;
+      duelSeenMsgIds.clear();
+      resetDuelRival();
+
+      const lobbyBox = document.getElementById('duelLobbyBox');
+      const actionBox = document.getElementById('duelCreateActionBox');
+      const joinBox = document.getElementById('duelJoinStatusBox');
+      if (lobbyBox) lobbyBox.classList.add('hidden');
+      if (actionBox) actionBox.classList.remove('hidden');
+      if (joinBox) joinBox.classList.add('hidden');
+    }
+
+    function syncDuelNickFromInput() {
+      const el = document.getElementById('duelNicknameInput');
+      if (el) {
+        const val = el.value.trim();
+        if (val && val !== duelNick) {
+          duelNick = val;
+          saveVal('sr-duel-nick', duelNick);
+        }
+      }
+    }
+
+    function loadScriptDynamic(src) {
+      return new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = src;
+        sc.async = true;
+        sc.onload = () => resolve(true);
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function ensureDuelLibs() {
+      const tasks = [];
+      if (typeof mqtt === 'undefined') {
+        tasks.push(
+          loadScriptDynamic('https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js')
+            .then(ok => ok || loadScriptDynamic('https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js'))
+        );
+      }
+      if (typeof Peer === 'undefined') {
+        tasks.push(
+          loadScriptDynamic('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')
+            .then(ok => ok || loadScriptDynamic('https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'))
+        );
+      }
+      if (tasks.length) {
+        await Promise.race([
+          Promise.all(tasks),
+          new Promise(res => setTimeout(res, 3500))
+        ]);
+      }
+    }
+
+    function initDuelChannel(code, seq) {
       if (duelBc) { try { duelBc.close(); } catch(e){} duelBc = null; }
       if (window.BroadcastChannel) {
         try {
           duelBc = new BroadcastChannel('satoshi_race_duel_' + code);
           duelBc.onmessage = (e) => {
+            if (seq !== duelSessionSeq) return;
             handleIncomingDuelMsg(e.data);
           };
         } catch(e) {}
       }
     }
 
-    function broadcastDuelMsg(msg) {
-      if (duelBc) {
-        try { duelBc.postMessage(msg); } catch(e){}
+    function initDuelMqtt(code, seq, onReady, onAllFailed) {
+      if (typeof mqtt === 'undefined') {
+        if (onAllFailed) onAllFailed();
+        return;
       }
-      if (duelConn && duelConn.open) {
-        try { duelConn.send(msg); } catch(e){}
+      const topic = `satoshi-race/duel/v1/${code}`;
+      let brokerIdx = 0;
+
+      function tryNextBroker() {
+        if (seq !== duelSessionSeq) return;
+        if (brokerIdx >= MQTT_BROKERS.length) {
+          if (onAllFailed) onAllFailed();
+          return;
+        }
+        const brokerUrl = MQTT_BROKERS[brokerIdx++];
+        if (duelMqtt) { try { duelMqtt.end(true); } catch(e){} duelMqtt = null; }
+
+        let settled = false;
+        let client;
+        try {
+          client = mqtt.connect(brokerUrl, {
+            clientId: `${duelClientId}_${Math.random().toString(36).slice(2, 6)}`,
+            clean: true,
+            connectTimeout: 4500,
+            keepalive: 25,
+            reconnectPeriod: 0
+          });
+          duelMqtt = client;
+        } catch (e) {
+          tryNextBroker();
+          return;
+        }
+
+        const probeTimer = setTimeout(() => {
+          if (!settled && seq === duelSessionSeq) {
+            settled = true;
+            try { client.end(true); } catch(e){}
+            tryNextBroker();
+          }
+        }, 4800);
+
+        client.on('connect', () => {
+          if (seq !== duelSessionSeq || settled) {
+            clearTimeout(probeTimer);
+            try { client.end(true); } catch(e){}
+            return;
+          }
+          client.subscribe(topic, { qos: 0 }, (err) => {
+            clearTimeout(probeTimer);
+            if (seq !== duelSessionSeq) return;
+            if (err) {
+              settled = true;
+              try { client.end(true); } catch(e){}
+              tryNextBroker();
+              return;
+            }
+            settled = true;
+            duelMqttConnected = true;
+            if (onReady) onReady();
+          });
+        });
+
+        client.on('message', (_topic, payload) => {
+          if (seq !== duelSessionSeq) return;
+          try {
+            const parsed = JSON.parse(payload.toString());
+            handleIncomingDuelMsg(parsed);
+          } catch (e) {}
+        });
+
+        client.on('error', () => {
+          if (!settled && seq === duelSessionSeq) {
+            clearTimeout(probeTimer);
+            settled = true;
+            try { client.end(true); } catch(e){}
+            tryNextBroker();
+          }
+        });
+
+        client.on('close', () => {
+          if (seq !== duelSessionSeq) return;
+          if (settled) {
+            duelMqttConnected = false;
+            if (state === 'duel' || isDuelMode) {
+              setTimeout(() => {
+                if (seq === duelSessionSeq && !duelMqttConnected && (state === 'duel' || isDuelMode)) {
+                  brokerIdx = Math.max(0, brokerIdx - 1);
+                  tryNextBroker();
+                }
+              }, 1200);
+            }
+          }
+        });
+      }
+
+      tryNextBroker();
+    }
+
+    function initDuelPeer(code, isHost, seq, onReady, onUnavailable) {
+      if (typeof Peer === 'undefined') return;
+      try {
+        if (duelPeer) { try { duelPeer.destroy(); } catch(e){} duelPeer = null; }
+        const peerOpts = {
+          debug: 0,
+          pingInterval: 5000,
+          config: { iceServers: PEER_ICE_SERVERS }
+        };
+        duelPeer = isHost ? new Peer(PEER_PREFIX + code, peerOpts) : new Peer(peerOpts);
+
+        duelPeer.on('open', (id) => {
+          if (seq !== duelSessionSeq) return;
+          duelPeerReady = true;
+          if (isHost) {
+            if (onReady) onReady(id);
+          } else {
+            const conn = duelPeer.connect(PEER_PREFIX + code, {
+              reliable: true,
+              serialization: 'json'
+            });
+            duelConn = conn;
+            setupPeerConnectionEvents(conn, seq);
+          }
+        });
+
+        duelPeer.on('connection', (conn) => {
+          if (seq !== duelSessionSeq) return;
+          duelConn = conn;
+          setupPeerConnectionEvents(conn, seq);
+        });
+
+        duelPeer.on('disconnected', () => {
+          if (seq !== duelSessionSeq) return;
+          duelPeerReady = false;
+          if (duelPeer && !duelPeer.destroyed && (state === 'duel' || isDuelMode)) {
+            setTimeout(() => {
+              if (seq === duelSessionSeq && duelPeer && duelPeer.disconnected && !duelPeer.destroyed) {
+                try { duelPeer.reconnect(); } catch(e){}
+              }
+            }, 800);
+          }
+        });
+
+        duelPeer.on('error', (err) => {
+          if (seq !== duelSessionSeq) return;
+          console.warn('Peer note:', err && err.type ? err.type : err);
+          if (!isHost && err && err.type === 'peer-unavailable' && onUnavailable) {
+            onUnavailable();
+          }
+        });
+      } catch(e) {
+        console.warn('Peer exception:', e);
       }
     }
 
-    function createDuelRoom() {
-      const numCode = Math.floor(1000 + Math.random() * 9000).toString();
-      duelCode = numCode;
-      duelRole = 'host';
-      initDuelChannel(duelCode);
+    function broadcastDuelMsg(msg, isCritical) {
+      const critical = isCritical !== undefined ? isCritical : (msg.type !== 'pos');
+      const payload = Object.assign({}, msg, { _sid: duelClientId });
+      if (critical) {
+        payload._mid = `${duelClientId}_${++duelMsgSeq}`;
+      }
 
-      document.getElementById('duelGeneratedCode').textContent = `SAT-${duelCode}`;
-      document.getElementById('duelLobbyBox').classList.remove('hidden');
-      document.getElementById('duelCreateActionBox').classList.add('hidden');
-      document.getElementById('duelHostStatusTitle').textContent = "En attente d'un adversaire...";
-      document.getElementById('duelHostStatusSub').textContent = "Partage-lui le code ci-dessus";
-      document.getElementById('duelWaitingSpinner').classList.remove('hidden');
-      document.getElementById('duelRivalBadge').classList.add('hidden');
-      document.getElementById('btnHostStartDuel').classList.add('hidden');
+      if (duelBc) {
+        try { duelBc.postMessage(payload); } catch(e){}
+      }
 
-      if (typeof Peer !== 'undefined') {
-        try {
-          if (duelPeer) { duelPeer.destroy(); }
-          duelPeer = new Peer(PEER_PREFIX + duelCode, { debug: 0 });
-          duelPeer.on('open', (id) => {
-            console.log('Peer Host prêt:', id);
-          });
-          duelPeer.on('connection', (conn) => {
-            duelConn = conn;
-            setupPeerConnectionEvents(conn);
-          });
-          duelPeer.on('error', (err) => {
-            console.warn('Peer host note:', err);
-          });
-        } catch(e) {
-          console.warn('Peer host exception:', e);
+      const peerOpen = !!(duelConn && duelConn.open);
+      if (peerOpen) {
+        try { duelConn.send(payload); } catch(e){}
+      }
+
+      if (duelMqtt && duelMqttConnected && duelCode) {
+        if (critical || !peerOpen) {
+          const now = Date.now();
+          if (critical || now - duelLastPosSentAt >= 75) {
+            if (!critical) duelLastPosSentAt = now;
+            try {
+              duelMqtt.publish(`satoshi-race/duel/v1/${duelCode}`, JSON.stringify(payload), { qos: critical ? 1 : 0 });
+            } catch(e){}
+          }
         }
       }
     }
 
-    function joinDuelRoom(inputCode) {
+    async function createDuelRoom() {
+      syncDuelNickFromInput();
+      cleanupDuelConnections();
+      const seq = duelSessionSeq;
+      const numCode = Math.floor(1000 + Math.random() * 9000).toString();
+      duelCode = numCode;
+      duelRole = 'host';
+
+      document.getElementById('duelGeneratedCode').textContent = `SAT-${duelCode}`;
+      document.getElementById('duelLobbyBox').classList.remove('hidden');
+      document.getElementById('duelCreateActionBox').classList.add('hidden');
+      document.getElementById('duelHostStatusTitle').textContent = "Connexion au serveur de duel...";
+      document.getElementById('duelHostStatusSub').textContent = "Préparation du salon en cours";
+      document.getElementById('duelWaitingSpinner').classList.remove('hidden');
+      document.getElementById('duelRivalBadge').classList.add('hidden');
+      document.getElementById('btnHostStartDuel').classList.add('hidden');
+
+      initDuelChannel(duelCode, seq);
+      await ensureDuelLibs();
+      if (seq !== duelSessionSeq) return;
+
+      let mqttFailed = false;
+      const markHostReady = () => {
+        if (seq !== duelSessionSeq || duelRival.connected) return;
+        document.getElementById('duelHostStatusTitle').textContent = "En attente d'un adversaire...";
+        document.getElementById('duelHostStatusSub').textContent = "Salon prêt • Partage le code ci-dessus";
+      };
+
+      initDuelMqtt(
+        duelCode,
+        seq,
+        markHostReady,
+        () => {
+          mqttFailed = true;
+          if (seq === duelSessionSeq && !duelPeerReady && !duelRival.connected) {
+            document.getElementById('duelHostStatusTitle').textContent = "Serveur hors ligne";
+            document.getElementById('duelHostStatusSub').textContent = "Vérifie ta connexion Internet puis réessaie.";
+            document.getElementById('duelWaitingSpinner').classList.add('hidden');
+          }
+        }
+      );
+
+      initDuelPeer(duelCode, true, seq, markHostReady);
+
+      setTimeout(() => {
+        if (seq === duelSessionSeq && !duelMqttConnected && !duelPeerReady && !duelRival.connected && !mqttFailed) {
+          document.getElementById('duelHostStatusSub').textContent = "Connexion lente, nouvelle tentative...";
+        }
+      }, 4500);
+    }
+
+    async function joinDuelRoom(inputCode) {
+      syncDuelNickFromInput();
       const cleanCode = (inputCode || '').trim().toUpperCase().replace('SAT-', '').replace(/[^0-9A-Z]/g, '');
       if (!cleanCode || cleanCode.length < 3) {
         showToast('Code de salon invalide ! (ex: 7429)');
         return;
       }
+
+      cleanupDuelConnections();
+      const seq = duelSessionSeq;
       duelCode = cleanCode;
       duelRole = 'guest';
-      initDuelChannel(duelCode);
 
       const statusBox = document.getElementById('duelJoinStatusBox');
       const statusText = document.getElementById('duelJoinStatusText');
@@ -3544,71 +3882,146 @@
       statusIcon.textContent = 'sync';
       statusText.textContent = `Connexion au salon SAT-${duelCode}...`;
 
-      setTimeout(() => {
-        broadcastDuelMsg({ type: 'guest_join', nick: duelNick, skinId: activeSkinId });
-      }, 200);
+      initDuelChannel(duelCode, seq);
+      await ensureDuelLibs();
+      if (seq !== duelSessionSeq) return;
 
-      if (typeof Peer !== 'undefined') {
-        try {
-          if (duelPeer) { duelPeer.destroy(); }
-          duelPeer = new Peer({ debug: 0 });
-          duelPeer.on('open', () => {
-            const conn = duelPeer.connect(PEER_PREFIX + duelCode);
-            duelConn = conn;
-            setupPeerConnectionEvents(conn);
-          });
-          duelPeer.on('error', (err) => {
-            console.warn('Peer guest error:', err);
-            statusIcon.className = 'material-symbols-outlined text-sm text-error';
-            statusIcon.textContent = 'error';
-            statusText.textContent = "Salon introuvable. Vérifiez le code.";
-          });
-        } catch(e) {
-          console.warn('Peer guest exception:', e);
+      const sendJoinPulse = () => {
+        if (seq !== duelSessionSeq || duelRival.connected) return;
+        broadcastDuelMsg({ type: 'guest_join', nick: duelNick, skinId: activeSkinId }, true);
+      };
+
+      let mqttFailed = false;
+      let peerUnavailable = false;
+
+      const failJoin = (msg) => {
+        if (seq !== duelSessionSeq || duelRival.connected) return;
+        if (duelJoinRetryTimer) { clearInterval(duelJoinRetryTimer); duelJoinRetryTimer = null; }
+        if (duelJoinTimeoutTimer) { clearTimeout(duelJoinTimeoutTimer); duelJoinTimeoutTimer = null; }
+        statusIcon.className = 'material-symbols-outlined text-sm text-error';
+        statusIcon.textContent = 'error';
+        statusText.textContent = msg;
+      };
+
+      initDuelMqtt(
+        duelCode,
+        seq,
+        () => {
+          if (seq !== duelSessionSeq || duelRival.connected) return;
+          statusText.textContent = `Recherche de l'adversaire sur SAT-${duelCode}...`;
+          sendJoinPulse();
+        },
+        () => {
+          mqttFailed = true;
+          if (seq === duelSessionSeq && peerUnavailable && !duelRival.connected) {
+            failJoin("Salon introuvable ou serveur hors ligne.");
+          }
         }
-      }
+      );
+
+      initDuelPeer(
+        duelCode,
+        false,
+        seq,
+        null,
+        () => {
+          peerUnavailable = true;
+          if (seq === duelSessionSeq && mqttFailed && !duelRival.connected) {
+            failJoin("Salon introuvable. Vérifiez le code.");
+          }
+        }
+      );
+
+      setTimeout(sendJoinPulse, 200);
+      duelJoinRetryTimer = setInterval(sendJoinPulse, 1200);
+
+      duelJoinTimeoutTimer = setTimeout(() => {
+        if (seq === duelSessionSeq && !duelRival.connected) {
+          if (!duelMqttConnected && !duelPeerReady) {
+            failJoin("Impossible de joindre le serveur. Vérifie ta connexion Internet.");
+          } else {
+            failJoin("Salon introuvable ou hôte absent. Vérifie le code (ex: 7429).");
+          }
+        }
+      }, 14000);
     }
 
-    function setupPeerConnectionEvents(conn) {
+    function setupPeerConnectionEvents(conn, seq) {
       conn.on('open', () => {
+        if (seq !== duelSessionSeq) return;
         if (duelRole === 'guest') {
-          conn.send({ type: 'guest_join', nick: duelNick, skinId: activeSkinId });
+          broadcastDuelMsg({ type: 'guest_join', nick: duelNick, skinId: activeSkinId }, true);
+        } else if (duelRole === 'host' && duelRival.connected) {
+          try {
+            conn.send({
+              type: 'host_welcome',
+              nick: duelNick,
+              skinId: activeSkinId,
+              worldId: activeWorldId,
+              seed: duelSeed,
+              _sid: duelClientId,
+              _mid: `${duelClientId}_${++duelMsgSeq}`
+            });
+          } catch(e){}
         }
       });
       conn.on('data', (data) => {
+        if (seq !== duelSessionSeq) return;
         handleIncomingDuelMsg(data);
       });
+      conn.on('error', (err) => {
+        console.warn('Peer conn error:', err);
+      });
       conn.on('close', () => {
-        showToast('Connexion duel fermée');
+        if (seq !== duelSessionSeq) return;
+        if (!duelMqttConnected && isDuelMode && !duelWinnerDeclared) {
+          showToast('Connexion duel fermée');
+        }
       });
     }
 
     function handleIncomingDuelMsg(data) {
       if (!data || !data.type) return;
+      if (data._sid && data._sid === duelClientId) return;
+
+      if (data._mid) {
+        if (duelSeenMsgIds.has(data._mid)) return;
+        duelSeenMsgIds.add(data._mid);
+        if (duelSeenMsgIds.size > 120) {
+          const firstKey = duelSeenMsgIds.values().next().value;
+          duelSeenMsgIds.delete(firstKey);
+        }
+      }
 
       if (data.type === 'guest_join') {
         if (duelRole === 'host') {
+          const isFirstJoin = !duelRival.connected;
           duelRival.connected = true;
           duelRival.nick = data.nick || 'Adversaire';
           duelRival.skinId = data.skinId || 'classic';
 
-          document.getElementById('duelHostStatusTitle').textContent = `⚡ ${duelRival.nick} a rejoint le salon !`;
-          document.getElementById('duelHostStatusSub').textContent = "Tout est prêt ! Clique pour démarrer.";
-          document.getElementById('duelWaitingSpinner').classList.add('hidden');
-          document.getElementById('duelRivalBadge').classList.remove('hidden');
-          document.getElementById('btnHostStartDuel').classList.remove('hidden');
+          if (isFirstJoin) {
+            document.getElementById('duelHostStatusTitle').textContent = `⚡ ${duelRival.nick} a rejoint le salon !`;
+            document.getElementById('duelHostStatusSub').textContent = "Tout est prêt ! Clique pour démarrer.";
+            document.getElementById('duelWaitingSpinner').classList.add('hidden');
+            document.getElementById('duelRivalBadge').classList.remove('hidden');
+            document.getElementById('btnHostStartDuel').classList.remove('hidden');
+            duelSeed = Math.floor(Math.random() * 1000000) + 1;
+          }
 
-          const hostSeed = Math.floor(Math.random() * 1000000) + 1;
           broadcastDuelMsg({
             type: 'host_welcome',
             nick: duelNick,
             skinId: activeSkinId,
             worldId: activeWorldId,
-            seed: hostSeed
-          });
+            seed: duelSeed
+          }, true);
         }
       } else if (data.type === 'host_welcome') {
         if (duelRole === 'guest') {
+          if (duelJoinRetryTimer) { clearInterval(duelJoinRetryTimer); duelJoinRetryTimer = null; }
+          if (duelJoinTimeoutTimer) { clearTimeout(duelJoinTimeoutTimer); duelJoinTimeoutTimer = null; }
+
           duelRival.connected = true;
           duelRival.nick = data.nick || 'Hôte';
           duelRival.skinId = data.skinId || 'classic';
@@ -3656,12 +4069,33 @@
       }
     }
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (state === 'duel' || (state === 'playing' && isDuelMode))) {
+        if (duelPeer && duelPeer.disconnected && !duelPeer.destroyed) {
+          try { duelPeer.reconnect(); } catch(e){}
+        }
+        if (duelRole === 'guest' && !duelRival.connected && duelCode && duelMqttConnected) {
+          broadcastDuelMsg({ type: 'guest_join', nick: duelNick, skinId: activeSkinId }, true);
+        }
+      }
+    });
+
     function runDuelCountdown() {
       state = 'playing';
       isDuelMode = true;
       duelWinnerDeclared = false;
-      duelIsLocked = true;
       initGame();
+      duelIsLocked = true;
+      duelRival.crashed = false;
+      duelRival.dist = 0;
+      duelRival.score = 0;
+      duelRival.sats = 0;
+      duelRival.lane = 1;
+      duelRival.x = laneX(1);
+      duelRival.targetX = laneX(1);
+      duelRival.nit = false;
+      duelRival.shd = false;
+      duelRival.mag = false;
       initDuelRng(duelSeed);
       sfxStart();
       startMusic();
@@ -3715,9 +4149,9 @@
             nit: car.nit,
             shd: car.shield,
             mag: car.mag
-          });
+          }, false);
         }
-      }, 50);
+      }, 55);
     }
 
     function handleDuelCrash(iWon) {
@@ -3868,7 +4302,10 @@
     if (btnShareDuel) {
       btnShareDuel.onclick = () => {
         const fullCode = `SAT-${duelCode}`;
-        const url = window.location.origin + window.location.pathname + `?duel=${fullCode}`;
+        const baseUrl = (window.location.origin && window.location.origin !== 'null')
+          ? (window.location.origin + window.location.pathname)
+          : window.location.href.split('?')[0];
+        const url = `${baseUrl}?duel=${fullCode}`;
         if (navigator.share) {
           navigator.share({
             title: 'Satoshi Race - Duel 1v1',
